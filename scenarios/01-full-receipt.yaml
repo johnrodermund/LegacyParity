@@ -1,0 +1,12 @@
+id: "01"
+title: "Receive the full order"
+group: receive
+holdout: false
+lines:
+  - {seq: "00001", product: GZ-1000, qty: "10", price: "20"}
+actions:
+  - {do: create_order}
+  - {do: approve_order}
+  - {do: create_shipment}
+  - {do: receive, line: "00001", qty: "10"}
+  - {do: set_invoice_status, invoice: "1", status: INVOICE_READY}

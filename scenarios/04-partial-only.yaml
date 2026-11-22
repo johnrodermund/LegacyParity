@@ -1,0 +1,11 @@
+id: "04"
+title: "Receive 4 of 10 and stop"
+group: receive
+holdout: false
+lines:
+  - {seq: "00001", product: GZ-1000, qty: "10", price: "20"}
+actions:
+  - {do: create_order}
+  - {do: approve_order}
+  - {do: create_shipment}
+  - {do: receive, line: "00001", qty: "4"}

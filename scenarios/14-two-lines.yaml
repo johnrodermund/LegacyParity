@@ -1,0 +1,14 @@
+id: "14"
+title: "Receive both lines in full"
+group: two-lines
+holdout: false
+lines:
+  - {seq: "00001", product: GZ-1000, qty: "10", price: "20"}
+  - {seq: "00002", product: GZ-2644, qty: "5", price: "30"}
+actions:
+  - {do: create_order}
+  - {do: approve_order}
+  - {do: create_shipment}
+  - {do: receive, line: "00001", qty: "10"}
+  - {do: receive, line: "00002", qty: "5"}
+  - {do: set_invoice_status, invoice: "1", status: INVOICE_READY}

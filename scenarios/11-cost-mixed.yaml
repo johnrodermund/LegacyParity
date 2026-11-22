@@ -1,0 +1,13 @@
+id: "11"
+title: "Receive 5 at 20, then 5 at 25"
+group: receipt-cost
+holdout: true
+lines:
+  - {seq: "00001", product: GZ-1000, qty: "10", price: "20"}
+actions:
+  - {do: create_order}
+  - {do: approve_order}
+  - {do: create_shipment}
+  - {do: receive, line: "00001", qty: "5"}
+  - {do: receive, line: "00001", qty: "5", cost: "25"}
+  - {do: set_invoice_status, invoice: "1", status: INVOICE_READY}

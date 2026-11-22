@@ -1,0 +1,10 @@
+id: "08"
+title: "Receive 12 of 10 with no shipment"
+group: over-receipt
+holdout: true
+lines:
+  - {seq: "00001", product: GZ-1000, qty: "10", price: "20"}
+actions:
+  - {do: create_order}
+  - {do: approve_order}
+  - {do: receive, line: "00001", qty: "12"}

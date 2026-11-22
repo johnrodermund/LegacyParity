@@ -1,0 +1,13 @@
+id: "12"
+title: "Edit the invoice up to 25"
+group: invoice-price
+holdout: false
+lines:
+  - {seq: "00001", product: GZ-1000, qty: "10", price: "20"}
+actions:
+  - {do: create_order}
+  - {do: approve_order}
+  - {do: create_shipment}
+  - {do: receive, line: "00001", qty: "10"}
+  - {do: edit_invoice_item, invoice: "1", item: "1", price: "25"}
+  - {do: set_invoice_status, invoice: "1", status: INVOICE_READY}

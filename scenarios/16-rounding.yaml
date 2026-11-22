@@ -1,0 +1,12 @@
+id: "16"
+title: "Receive 3 at 33.333"
+group: rounding
+holdout: false
+lines:
+  - {seq: "00001", product: GZ-1000, qty: "3", price: "33.333"}
+actions:
+  - {do: create_order}
+  - {do: approve_order}
+  - {do: create_shipment}
+  - {do: receive, line: "00001", qty: "3"}
+  - {do: set_invoice_status, invoice: "1", status: INVOICE_READY}

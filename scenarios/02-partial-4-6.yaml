@@ -1,0 +1,13 @@
+id: "02"
+title: "Receive 4, then 6"
+group: receive
+holdout: false
+lines:
+  - {seq: "00001", product: GZ-1000, qty: "10", price: "20"}
+actions:
+  - {do: create_order}
+  - {do: approve_order}
+  - {do: create_shipment}
+  - {do: receive, line: "00001", qty: "4"}
+  - {do: receive, line: "00001", qty: "6"}
+  - {do: set_invoice_status, invoice: "1", status: INVOICE_READY}
