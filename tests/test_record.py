@@ -256,3 +256,30 @@ def test_only_accepts_ids_powershell_has_turned_into_numbers(run, capsys, ids):
 
 def test_unpadded_holdout_id_is_still_refused(run):
     assert run("--only", "3", "--no-write", runner=FakeDocker()) == 2
+
+
+def test_half_written_reference_still_names_the_missing_scenarios(tmp_path, run, capsys):
+    class DiesEarly(FakeDocker):
+        def __call__(self, command, log):
+            code = super().__call__(command, log)
+            for path in (tmp_path / "build").rglob("reference.json"):
+                path.write_text('{"arith', encoding="utf-8")
+            return code
+
+        def raw(self, scenarios):
+            return super().raw(scenarios[:1])
+
+    assert run(runner=DiesEarly(run_exit=137)) == 1
+    out = capsys.readouterr().out
+    assert "missing: 01, 02" in out and "reference.json is missing" in out
+    assert not (tmp_path / "recordings").exists()
+
+
+def test_raw_results_that_cannot_be_deleted_are_reported(tmp_path, run, capsys, monkeypatch):
+    def locked(path):
+        raise PermissionError(13, "in use", str(path))
+
+    monkeypatch.setattr("legacy_parity.record.shutil.rmtree", locked)
+    assert run("--no-write", runner=FakeDocker()) == 1
+    out = capsys.readouterr().out
+    assert "20 stable" in out and "delete it by hand" in out

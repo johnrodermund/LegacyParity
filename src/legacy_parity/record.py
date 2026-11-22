@@ -48,15 +48,17 @@ def main(argv: list[str] | None = None, runner: Runner = run_command) -> int:
         return 1
     work = Path(tempfile.mkdtemp(prefix="record-", dir=args.build_dir))
     try:
-        return _record(scenarios, args, work, runner)
+        code = _record(scenarios, args, work, runner)
     except RecordingError as e:
         print(e)
-        return 1
+        code = 1
     finally:
         if args.only:
             print(f"raw results kept in {work}")
+            deleted = True
         else:
-            shutil.rmtree(work)
+            deleted = _delete(work)
+    return code if deleted else 1
 
 
 def _parse(argv: list[str] | None) -> argparse.Namespace:
@@ -107,8 +109,7 @@ def _record(scenarios: list[Scenario], args: argparse.Namespace, work: Path, run
         if (code := runner(command, io / "run.log")) != 0:
             failed.append(f"pass {n}: container exited {code}")
         passes.append(_events(io / "raw.jsonl"))
-        reference = io / "reference.json"
-        references.append(json.loads(reference.read_text(encoding="utf-8")) if reference.exists() else None)
+        references.append(_reference(io / "reference.json"))
 
     result = check(scenarios, passes)
     if args.passes == 1:
@@ -137,6 +138,23 @@ def _record(scenarios: list[Scenario], args: argparse.Namespace, work: Path, run
         text = json.dumps(references[0], indent=2, sort_keys=True) + "\n"
         (args.recordings / "reference.json").write_text(text, encoding="utf-8", newline="\n")
     return 1 if failed or result.unstable or result.missing else 0
+
+
+def _delete(work: Path) -> bool:
+    try:
+        shutil.rmtree(work)
+    except OSError as e:
+        print(f"couldn't delete {work}, which holds holdout results: delete it by hand ({type(e).__name__})")
+        return False
+    return True
+
+
+def _reference(path: Path) -> dict | None:
+    """The recorded settings, or None if the container died before writing them whole."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
 
 
 def _events(path: Path) -> list[dict]:
