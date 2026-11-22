@@ -27,11 +27,28 @@ Date: 2026-11-22. Result: **go**. OFBiz runs here and completes purchases, and i
 - **Design change:** in OFBiz the purchase invoice is generated from the receipt, not entered from the vendor. The rebuild's core has to reproduce that. A vendor invoice submitted by an agent belongs in the safety layer.
 - **Parity must cover:** order status, item quantity and price, order total (even when stale), shipment status, invoices, and ledger entries by account and amount.
 
-## Not explained yet
+## Explained
 
-- In 4 and 5 the variance posts to account 214000, the same as uninvoiced receipts. The demo data has no default account for `PURCHASE_PRICE_VAR` for Company that I found, so this may be a fallback or configuration. Don't call it a bug until traced.
-- Why 3 leaves the shipment unreceived. `updatePurchaseShipmentFromReceipt` compares shipped and received quantities, so the order in which rules run is the likely cause, but it isn't traced.
-- Behavior as a normal user, with other costing methods (the demo company uses LIFO), or with several lines.
+Both were open after the spike. Line numbers are for the pinned commit.
+
+**Why the price variance posts to 214000: the code overrides it.** It isn't configuration or a missing default.
+
+- `createAcctgTransForPurchaseInvoice` adds an entry of type `PURCHASE_PRICE_VAR` with the invoice's product (`applications/accounting/minilang/ledger/GeneralLedgerServices.xml`, lines 2026 to 2041).
+- `getGlAccountFromAccountType` treats every debit on a `PURCHASE_INVOICE` transaction as an invoice item (lines 466 to 487). It looks for an invoice item type called `PURCHASE_PRICE_VAR`, finds none, and because there is a product it replaces the account type with `UNINVOICED_SHIP_RCPT` (line 503), which is 214000 for Company. It returns there, so the account mapped to `PURCHASE_PRICE_VAR` is never read (line 527).
+- The same applies when the variance is negative. The entry is still marked debit when the account is looked up (line 266), and becomes a credit afterwards (line 298).
+- **Experiment:** scenario 12 in a scratch container, with `PURCHASE_PRICE_VAR` mapped to 515000 for Company. The variance still posted to 214000. As a control, the lookup returned 515000 for the same type with no invoice, and 214000 with an invoice, a product and a debit.
+- A product, product category or supplier account mapping is checked earlier, and wasn't tested.
+
+**Why an over-receipt leaves the shipment shipped: the check runs before the shipment is raised, and never again.**
+
+- Creating the receipt runs `updatePurchaseShipmentFromReceipt` (`applications/product/servicedef/secas_shipment.xml`, lines 164 to 167). It marks the shipment received only if shipped and received quantities are equal (`ShipmentServices.java`, line 772). At that moment they are 10 and 12.
+- When the whole receive call commits, `updateIssuanceShipmentAndPoOnReceiveInventory` raises the shipment item to 12 (`applications/product/servicedef/secas.xml`, lines 129 to 133, and `ShipmentReceiptServices.groovy`, line 351). Now they match, but nothing checks again.
+- The container log of scenario 06 shows that order, 4.6 seconds apart. The recording has accepted quantity 12, shipment item quantity 12 and status `PURCH_SHIP_SHIPPED`.
+- The purchase invoice is created when a shipment becomes received (`secas_shipment.xml`, lines 54 to 60), so there is none. In 07 the second receipt fails the same check, 10 against 12.
+
+## Not tested
+
+- Behavior as a normal user, or with other costing methods (the demo company uses LIFO).
 
 ## Recorded three times
 
@@ -41,7 +58,7 @@ Date: 2026-11-22. `uv run python -m legacy_parity.record` ran 20 scenarios in th
 - Receiving before approval (18) is **accepted**: the order goes from created straight to completed and the receipt posts. Only the shipment is refused. Receiving zero (20) is refused.
 - Setting an invoice ready a second time (19) is accepted and posts nothing.
 - Over-receipt leaves no invoice whether it comes at once (06) or in two receipts (07), so setting it ready is refused in both: there is nothing to set.
-- 3 x 33.333 (16) posts 100.00, although the ledger setting is 4 decimals. The order total is 100.00 too. Why isn't traced: the stored entry may have 2 decimals.
+- 3 x 33.333 (16) posts 100.00, although the ledger setting is 4 decimals. The order total is 100.00 too. The stored entry has 2 decimals: `AcctgTransEntry.amount` is a `currency-amount`, `NUMERIC(18,2)` on H2 (`accounting-entitymodel.xml` line 1886, `fieldtypeh2.xml` line 33).
 - A lower receipt cost (10) posts the variance as a debit to 214000, the mirror of 09.
 
 **A trap, now guarded.** The first run recorded `approve_order` as refused. OFBiz's transactions time out after 60 seconds (`GeronimoTransactionFactory.java` line 43), and the first approval of a cold start took longer on a busy machine, so it was rolled back. The recorder now gives its own calls 30 minutes, and aborts if a refusal took 50 seconds or more, so a slow machine isn't recorded as a refusal.
