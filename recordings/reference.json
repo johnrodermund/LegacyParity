@@ -1,0 +1,444 @@
+{
+  "arithmetic": {
+    "invoice.PURCHASE_INVOICE.decimals": "4",
+    "invoice.SALES_INVOICE.decimals": "2",
+    "invoice.decimals": "2",
+    "invoice.rounding": "ROUND_HALF_UP",
+    "ledger.decimals": "4",
+    "ledger.rounding": "HalfUp",
+    "order.decimals": "2",
+    "order.rounding": "ROUND_HALF_UP"
+  },
+  "glAccountTypeDefault": [
+    {
+      "glAccountId": "210000",
+      "glAccountTypeId": "ACCOUNTS_PAYABLE"
+    },
+    {
+      "glAccountId": "120000",
+      "glAccountTypeId": "ACCOUNTS_RECEIVABLE"
+    },
+    {
+      "glAccountId": "216000",
+      "glAccountTypeId": "ACCPAYABLE_UNAPPLIED"
+    },
+    {
+      "glAccountId": "126000",
+      "glAccountTypeId": "ACCREC_UNAPPLIED"
+    },
+    {
+      "glAccountId": "500000",
+      "glAccountTypeId": "COGS_ACCOUNT"
+    },
+    {
+      "glAccountId": "221100",
+      "glAccountTypeId": "COMMISSIONS_PAYABLE"
+    },
+    {
+      "glAccountId": "213000",
+      "glAccountTypeId": "CUSTOMER_CREDIT"
+    },
+    {
+      "glAccountId": "213300",
+      "glAccountTypeId": "CUSTOMER_DEPOSIT"
+    },
+    {
+      "glAccountId": "518000",
+      "glAccountTypeId": "FX_GAIN_LOSS_ACCT"
+    },
+    {
+      "glAccountId": "121800",
+      "glAccountTypeId": "INTRSTINC_RECEIVABLE"
+    },
+    {
+      "glAccountId": "140000",
+      "glAccountTypeId": "INVENTORY_ACCOUNT"
+    },
+    {
+      "glAccountId": "215000",
+      "glAccountTypeId": "INVENTORY_XFER_IN"
+    },
+    {
+      "glAccountId": "125000",
+      "glAccountTypeId": "INVENTORY_XFER_OUT"
+    },
+    {
+      "glAccountId": "515000",
+      "glAccountTypeId": "INV_ADJ_VAL"
+    },
+    {
+      "glAccountId": "600000",
+      "glAccountTypeId": "OPERATING_EXPENSE"
+    },
+    {
+      "glAccountId": "150000",
+      "glAccountTypeId": "PREPAID_EXPENSES"
+    },
+    {
+      "glAccountId": "850000",
+      "glAccountTypeId": "PROFIT_LOSS_ACCOUNT"
+    },
+    {
+      "glAccountId": "141000",
+      "glAccountTypeId": "RAWMAT_INVENTORY"
+    },
+    {
+      "glAccountId": "336000",
+      "glAccountTypeId": "RETAINED_EARNINGS"
+    },
+    {
+      "glAccountId": "400000",
+      "glAccountTypeId": "SALES_ACCOUNT"
+    },
+    {
+      "glAccountId": "900000",
+      "glAccountTypeId": "TAX_ACCOUNT"
+    },
+    {
+      "glAccountId": "214000",
+      "glAccountTypeId": "UNINVOICED_SHIP_RCPT"
+    },
+    {
+      "glAccountId": "142000",
+      "glAccountTypeId": "WIP_INVENTORY"
+    }
+  ],
+  "partyAcctgPreference": [
+    {
+      "baseCurrencyUomId": "USD",
+      "cogsMethodId": "COGS_LIFO",
+      "enableAccounting": null,
+      "errorGlJournalId": "ERROR_JOURNAL",
+      "fiscalYearStartDay": null,
+      "fiscalYearStartMonth": null,
+      "invoiceIdPrefix": "CI",
+      "invoiceSeqCustMethId": "INV_HOOK_ENF_SEQ",
+      "lastInvoiceNumber": null,
+      "lastInvoiceRestartDate": null,
+      "lastOrderNumber": null,
+      "lastQuoteNumber": null,
+      "orderIdPrefix": "CO",
+      "orderSeqCustMethId": null,
+      "partyId": "Company",
+      "quoteIdPrefix": "CQ",
+      "quoteSeqCustMethId": null,
+      "refundPaymentMethodId": null,
+      "taxFormId": "US_IRS_1120",
+      "useInvoiceIdForReturns": null
+    }
+  ],
+  "statusValidChange": [
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_APPROVED",
+      "statusIdTo": "INVOICE_CANCELLED",
+      "transitionName": "Cancel"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_APPROVED",
+      "statusIdTo": "INVOICE_READY",
+      "transitionName": "Mark Ready"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_APPROVED",
+      "statusIdTo": "INVOICE_SENT",
+      "transitionName": "Send"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_IN_PROCESS",
+      "statusIdTo": "INVOICE_APPROVED",
+      "transitionName": "Approve"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_IN_PROCESS",
+      "statusIdTo": "INVOICE_CANCELLED",
+      "transitionName": "Cancel"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_IN_PROCESS",
+      "statusIdTo": "INVOICE_READY",
+      "transitionName": "Mark Ready"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_IN_PROCESS",
+      "statusIdTo": "INVOICE_RECEIVED",
+      "transitionName": "Receive"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_IN_PROCESS",
+      "statusIdTo": "INVOICE_SENT",
+      "transitionName": "Send"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_PAID",
+      "statusIdTo": "INVOICE_CANCELLED",
+      "transitionName": "Cancel"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_PAID",
+      "statusIdTo": "INVOICE_READY",
+      "transitionName": "Unpay"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_READY",
+      "statusIdTo": "INVOICE_CANCELLED",
+      "transitionName": "Cancel"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_READY",
+      "statusIdTo": "INVOICE_PAID",
+      "transitionName": "Pay"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_READY",
+      "statusIdTo": "INVOICE_WRITEOFF",
+      "transitionName": "Write Off"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_RECEIVED",
+      "statusIdTo": "INVOICE_APPROVED",
+      "transitionName": "Approve"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_RECEIVED",
+      "statusIdTo": "INVOICE_CANCELLED",
+      "transitionName": "Cancel"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_RECEIVED",
+      "statusIdTo": "INVOICE_IN_PROCESS",
+      "transitionName": "Enable purch.invoice update"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_RECEIVED",
+      "statusIdTo": "INVOICE_READY",
+      "transitionName": "Mark Receive"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_SENT",
+      "statusIdTo": "INVOICE_APPROVED",
+      "transitionName": "Mark Approved"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_SENT",
+      "statusIdTo": "INVOICE_CANCELLED",
+      "transitionName": "Cancel"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_SENT",
+      "statusIdTo": "INVOICE_IN_PROCESS",
+      "transitionName": "Enable sales invoice update"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_SENT",
+      "statusIdTo": "INVOICE_READY",
+      "transitionName": "Mark Ready"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "INVOICE_SENT",
+      "statusIdTo": "INVOICE_RECEIVED",
+      "transitionName": "Receive"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ITEM_APPROVED",
+      "statusIdTo": "ITEM_CANCELLED",
+      "transitionName": "Cancel Item"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ITEM_APPROVED",
+      "statusIdTo": "ITEM_COMPLETED",
+      "transitionName": "Complete Item"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ITEM_COMPLETED",
+      "statusIdTo": "ITEM_APPROVED",
+      "transitionName": "Approve Item"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ITEM_CREATED",
+      "statusIdTo": "ITEM_APPROVED",
+      "transitionName": "Approve Item"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ITEM_CREATED",
+      "statusIdTo": "ITEM_CANCELLED",
+      "transitionName": "Cancel Item"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ITEM_CREATED",
+      "statusIdTo": "ITEM_REJECTED",
+      "transitionName": "Reject Item"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_APPROVED",
+      "statusIdTo": "ORDER_CANCELLED",
+      "transitionName": "Cancel Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_APPROVED",
+      "statusIdTo": "ORDER_COMPLETED",
+      "transitionName": "Complete Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_APPROVED",
+      "statusIdTo": "ORDER_HOLD",
+      "transitionName": "Hold Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_APPROVED",
+      "statusIdTo": "ORDER_PROCESSING",
+      "transitionName": "Process Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_APPROVED",
+      "statusIdTo": "ORDER_SENT",
+      "transitionName": "Send Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_COMPLETED",
+      "statusIdTo": "ORDER_APPROVED",
+      "transitionName": "Approve Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_CREATED",
+      "statusIdTo": "ORDER_APPROVED",
+      "transitionName": "Approve Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_CREATED",
+      "statusIdTo": "ORDER_CANCELLED",
+      "transitionName": "Cancel Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_CREATED",
+      "statusIdTo": "ORDER_HOLD",
+      "transitionName": "Hold Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_CREATED",
+      "statusIdTo": "ORDER_PROCESSING",
+      "transitionName": "Process Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_CREATED",
+      "statusIdTo": "ORDER_REJECTED",
+      "transitionName": "Reject Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_HOLD",
+      "statusIdTo": "ORDER_APPROVED",
+      "transitionName": "Approve Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_HOLD",
+      "statusIdTo": "ORDER_CANCELLED",
+      "transitionName": "Cancel Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_HOLD",
+      "statusIdTo": "ORDER_PROCESSING",
+      "transitionName": "Process Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_PROCESSING",
+      "statusIdTo": "ORDER_APPROVED",
+      "transitionName": "Approve Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_PROCESSING",
+      "statusIdTo": "ORDER_CANCELLED",
+      "transitionName": "Cancel Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_PROCESSING",
+      "statusIdTo": "ORDER_HOLD",
+      "transitionName": "Hold Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_PROCESSING",
+      "statusIdTo": "ORDER_REJECTED",
+      "transitionName": "Reject Order"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_SENT",
+      "statusIdTo": "ORDER_CANCELLED",
+      "transitionName": "Order Cancelled"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "ORDER_SENT",
+      "statusIdTo": "ORDER_COMPLETED",
+      "transitionName": "Order Completed"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "PURCH_SHIP_CREATED",
+      "statusIdTo": "PURCH_SHIP_RECEIVED",
+      "transitionName": "Receive"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "PURCH_SHIP_CREATED",
+      "statusIdTo": "PURCH_SHIP_SHIPPED",
+      "transitionName": "Ship"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "PURCH_SHIP_RECEIVED",
+      "statusIdTo": "PURCH_SHIP_SHIPPED",
+      "transitionName": "Ship"
+    },
+    {
+      "conditionExpression": null,
+      "statusId": "PURCH_SHIP_SHIPPED",
+      "statusIdTo": "PURCH_SHIP_RECEIVED",
+      "transitionName": "Receive"
+    }
+  ]
+}

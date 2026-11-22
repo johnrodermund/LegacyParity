@@ -1,0 +1,294 @@
+{
+  "header": {
+    "date": "2026-11-22",
+    "demoData": "OFBiz demo data, gradle loadAll, H2",
+    "ofbizCommit": "ed7d8095d378beb8f81285f69e8890bb8bc1fd74",
+    "passes": 3,
+    "user": "system"
+  },
+  "scenario": "15",
+  "steps": [
+    {
+      "action": "create_order",
+      "index": 0,
+      "ledger": [],
+      "outcome": "ok",
+      "scenario": "15",
+      "state": {
+        "inventory": [],
+        "invoices": [],
+        "items": [
+          {
+            "orderItemSeqId": "00001",
+            "quantity": "10",
+            "statusId": "ITEM_CREATED",
+            "unitPrice": "20"
+          },
+          {
+            "orderItemSeqId": "00002",
+            "quantity": "5",
+            "statusId": "ITEM_CREATED",
+            "unitPrice": "30"
+          }
+        ],
+        "order": {
+          "grandTotal": "350",
+          "statusId": "ORDER_CREATED"
+        },
+        "receipts": [],
+        "shipments": []
+      }
+    },
+    {
+      "action": "approve_order",
+      "index": 1,
+      "ledger": [],
+      "outcome": "ok",
+      "scenario": "15",
+      "state": {
+        "inventory": [],
+        "invoices": [],
+        "items": [
+          {
+            "orderItemSeqId": "00001",
+            "quantity": "10",
+            "statusId": "ITEM_APPROVED",
+            "unitPrice": "20"
+          },
+          {
+            "orderItemSeqId": "00002",
+            "quantity": "5",
+            "statusId": "ITEM_APPROVED",
+            "unitPrice": "30"
+          }
+        ],
+        "order": {
+          "grandTotal": "350",
+          "statusId": "ORDER_APPROVED"
+        },
+        "receipts": [],
+        "shipments": []
+      }
+    },
+    {
+      "action": "create_shipment",
+      "index": 2,
+      "ledger": [],
+      "outcome": "ok",
+      "scenario": "15",
+      "state": {
+        "inventory": [],
+        "invoices": [],
+        "items": [
+          {
+            "orderItemSeqId": "00001",
+            "quantity": "10",
+            "statusId": "ITEM_APPROVED",
+            "unitPrice": "20"
+          },
+          {
+            "orderItemSeqId": "00002",
+            "quantity": "5",
+            "statusId": "ITEM_APPROVED",
+            "unitPrice": "30"
+          }
+        ],
+        "order": {
+          "grandTotal": "350",
+          "statusId": "ORDER_APPROVED"
+        },
+        "receipts": [],
+        "shipments": [
+          {
+            "items": [
+              {
+                "quantity": "10",
+                "shipmentItemSeqId": "00001"
+              },
+              {
+                "quantity": "5",
+                "shipmentItemSeqId": "00002"
+              }
+            ],
+            "shipmentId": "shipment#1",
+            "shipmentTypeId": "PURCHASE_SHIPMENT",
+            "statusId": "PURCH_SHIP_SHIPPED"
+          }
+        ]
+      }
+    },
+    {
+      "action": "receive",
+      "index": 3,
+      "ledger": [
+        {
+          "acctgTransTypeId": "SHIPMENT_RECEIPT",
+          "entries": [
+            {
+              "amount": "200",
+              "debitCreditFlag": "C",
+              "glAccountId": "214000",
+              "glAccountTypeId": "UNINVOICED_SHIP_RCPT"
+            },
+            {
+              "amount": "200",
+              "debitCreditFlag": "D",
+              "glAccountId": "140000",
+              "glAccountTypeId": "INVENTORY_ACCOUNT"
+            }
+          ],
+          "isPosted": "Y"
+        }
+      ],
+      "outcome": "ok",
+      "scenario": "15",
+      "state": {
+        "inventory": [
+          {
+            "inventoryItemId": "inventory#1",
+            "quantityOnHandTotal": "10",
+            "unitCost": "20"
+          }
+        ],
+        "invoices": [],
+        "items": [
+          {
+            "orderItemSeqId": "00001",
+            "quantity": "10",
+            "statusId": "ITEM_COMPLETED",
+            "unitPrice": "20"
+          },
+          {
+            "orderItemSeqId": "00002",
+            "quantity": "5",
+            "statusId": "ITEM_APPROVED",
+            "unitPrice": "30"
+          }
+        ],
+        "order": {
+          "grandTotal": "350",
+          "statusId": "ORDER_APPROVED"
+        },
+        "receipts": [
+          {
+            "orderItemSeqId": "00001",
+            "quantityAccepted": "10",
+            "quantityRejected": "0",
+            "receiptId": "receipt#1",
+            "shipmentId": "shipment#1"
+          }
+        ],
+        "shipments": [
+          {
+            "items": [
+              {
+                "quantity": "10",
+                "shipmentItemSeqId": "00001"
+              },
+              {
+                "quantity": "5",
+                "shipmentItemSeqId": "00002"
+              }
+            ],
+            "shipmentId": "shipment#1",
+            "shipmentTypeId": "PURCHASE_SHIPMENT",
+            "statusId": "PURCH_SHIP_SHIPPED"
+          }
+        ]
+      }
+    },
+    {
+      "action": "receive",
+      "index": 4,
+      "ledger": [
+        {
+          "acctgTransTypeId": "SHIPMENT_RECEIPT",
+          "entries": [
+            {
+              "amount": "60",
+              "debitCreditFlag": "C",
+              "glAccountId": "214000",
+              "glAccountTypeId": "UNINVOICED_SHIP_RCPT"
+            },
+            {
+              "amount": "60",
+              "debitCreditFlag": "D",
+              "glAccountId": "140000",
+              "glAccountTypeId": "INVENTORY_ACCOUNT"
+            }
+          ],
+          "isPosted": "Y"
+        }
+      ],
+      "outcome": "ok",
+      "scenario": "15",
+      "state": {
+        "inventory": [
+          {
+            "inventoryItemId": "inventory#1",
+            "quantityOnHandTotal": "10",
+            "unitCost": "20"
+          },
+          {
+            "inventoryItemId": "inventory#2",
+            "quantityOnHandTotal": "2",
+            "unitCost": "30"
+          }
+        ],
+        "invoices": [],
+        "items": [
+          {
+            "orderItemSeqId": "00001",
+            "quantity": "10",
+            "statusId": "ITEM_COMPLETED",
+            "unitPrice": "20"
+          },
+          {
+            "orderItemSeqId": "00002",
+            "quantity": "5",
+            "statusId": "ITEM_APPROVED",
+            "unitPrice": "30"
+          }
+        ],
+        "order": {
+          "grandTotal": "350",
+          "statusId": "ORDER_APPROVED"
+        },
+        "receipts": [
+          {
+            "orderItemSeqId": "00001",
+            "quantityAccepted": "10",
+            "quantityRejected": "0",
+            "receiptId": "receipt#1",
+            "shipmentId": "shipment#1"
+          },
+          {
+            "orderItemSeqId": "00002",
+            "quantityAccepted": "2",
+            "quantityRejected": "0",
+            "receiptId": "receipt#2",
+            "shipmentId": "shipment#1"
+          }
+        ],
+        "shipments": [
+          {
+            "items": [
+              {
+                "quantity": "10",
+                "shipmentItemSeqId": "00001"
+              },
+              {
+                "quantity": "5",
+                "shipmentItemSeqId": "00002"
+              }
+            ],
+            "shipmentId": "shipment#1",
+            "shipmentTypeId": "PURCHASE_SHIPMENT",
+            "statusId": "PURCH_SHIP_SHIPPED"
+          }
+        ]
+      }
+    }
+  ],
+  "title": "Receive one line in full, one in part"
+}

@@ -1,0 +1,121 @@
+{
+  "header": {
+    "date": "2026-11-22",
+    "demoData": "OFBiz demo data, gradle loadAll, H2",
+    "ofbizCommit": "ed7d8095d378beb8f81285f69e8890bb8bc1fd74",
+    "passes": 3,
+    "user": "system"
+  },
+  "scenario": "05",
+  "steps": [
+    {
+      "action": "create_order",
+      "index": 0,
+      "ledger": [],
+      "outcome": "ok",
+      "scenario": "05",
+      "state": {
+        "inventory": [],
+        "invoices": [],
+        "items": [
+          {
+            "orderItemSeqId": "00001",
+            "quantity": "10",
+            "statusId": "ITEM_CREATED",
+            "unitPrice": "20"
+          }
+        ],
+        "order": {
+          "grandTotal": "200",
+          "statusId": "ORDER_CREATED"
+        },
+        "receipts": [],
+        "shipments": []
+      }
+    },
+    {
+      "action": "approve_order",
+      "index": 1,
+      "ledger": [],
+      "outcome": "ok",
+      "scenario": "05",
+      "state": {
+        "inventory": [],
+        "invoices": [],
+        "items": [
+          {
+            "orderItemSeqId": "00001",
+            "quantity": "10",
+            "statusId": "ITEM_APPROVED",
+            "unitPrice": "20"
+          }
+        ],
+        "order": {
+          "grandTotal": "200",
+          "statusId": "ORDER_APPROVED"
+        },
+        "receipts": [],
+        "shipments": []
+      }
+    },
+    {
+      "action": "receive",
+      "index": 2,
+      "ledger": [
+        {
+          "acctgTransTypeId": "SHIPMENT_RECEIPT",
+          "entries": [
+            {
+              "amount": "200",
+              "debitCreditFlag": "C",
+              "glAccountId": "214000",
+              "glAccountTypeId": "UNINVOICED_SHIP_RCPT"
+            },
+            {
+              "amount": "200",
+              "debitCreditFlag": "D",
+              "glAccountId": "140000",
+              "glAccountTypeId": "INVENTORY_ACCOUNT"
+            }
+          ],
+          "isPosted": "Y"
+        }
+      ],
+      "outcome": "ok",
+      "scenario": "05",
+      "state": {
+        "inventory": [
+          {
+            "inventoryItemId": "inventory#1",
+            "quantityOnHandTotal": "10",
+            "unitCost": "20"
+          }
+        ],
+        "invoices": [],
+        "items": [
+          {
+            "orderItemSeqId": "00001",
+            "quantity": "10",
+            "statusId": "ITEM_COMPLETED",
+            "unitPrice": "20"
+          }
+        ],
+        "order": {
+          "grandTotal": "200",
+          "statusId": "ORDER_COMPLETED"
+        },
+        "receipts": [
+          {
+            "orderItemSeqId": "00001",
+            "quantityAccepted": "10",
+            "quantityRejected": "0",
+            "receiptId": "receipt#1",
+            "shipmentId": null
+          }
+        ],
+        "shipments": []
+      }
+    }
+  ],
+  "title": "Receive 10 with no shipment"
+}
