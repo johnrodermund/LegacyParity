@@ -53,19 +53,19 @@ def _normalize_json_text(text: str) -> str:
     return json.dumps(normalize(parsed), sort_keys=True)
 
 
-def _plain(value: Any) -> Any:
+def plain(value: Any) -> Any:
     """SDK objects in a request (an assistant turn's content blocks) as plain data."""
     if hasattr(value, "to_dict"):
         return value.to_dict()
     if isinstance(value, dict):
-        return {k: _plain(v) for k, v in value.items()}
+        return {k: plain(v) for k, v in value.items()}
     if isinstance(value, list | tuple):
-        return [_plain(v) for v in value]
+        return [plain(v) for v in value]
     return value
 
 
 def request_hash(params: dict) -> str:
-    canonical = json.dumps(normalize(_plain(params)), sort_keys=True, separators=(",", ":"), default=str)
+    canonical = json.dumps(normalize(plain(params)), sort_keys=True, separators=(",", ":"), default=str)
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
@@ -80,7 +80,7 @@ class LiveClient:
         self._client = client
 
     def create(self, **params: Any) -> Message:
-        self.budget.check(params["model"], estimate_tokens(_plain(params)), params.get("max_tokens", 0))
+        self.budget.check(params["model"], estimate_tokens(plain(params)), params.get("max_tokens", 0))
         try:
             response = self._sdk().messages.create(**params)
         except anthropic.AuthenticationError:
