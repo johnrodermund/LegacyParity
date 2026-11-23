@@ -15,12 +15,19 @@ from sqlalchemy.orm import Session, sessionmaker
 from legacy_parity.core.reference import Reference
 from legacy_parity.core.service import OrderLine
 
+from legacy_parity_app.api.allowed import allowed_actions
 from legacy_parity_app.api.auth import Caller, find_caller, require
 from legacy_parity_app.api.envelope import envelope, http_status
-from legacy_parity_app.api.views import order_view
-from legacy_parity_app.safety.errors import Held, Problem
+from legacy_parity_app.api.views import hold_view, invoice_view, order_view
+from legacy_parity_app.safety.errors import Blocked, Held, Problem
 from legacy_parity_app.safety.guard import Guard
+from legacy_parity_app.safety.holds import pending_holds, reject, release
+from legacy_parity_app.safety.matching import MatchResult, VendorLine
+from legacy_parity_app.safety.models import Hold
+from legacy_parity_app.safety.rules import BY_ID
 from legacy_parity_app.safety.settings import Settings
+
+ADVISORY = "match failed; safety is off, so it is advisory"
 
 
 def _decimal_text(value: Any) -> Decimal:
@@ -38,6 +45,7 @@ def _decimal_text(value: Any) -> Decimal:
 
 DecimalText = Annotated[Decimal, BeforeValidator(_decimal_text)]
 Id = Annotated[int, Path(ge=1, le=2**31 - 1)]
+Seq = Annotated[str, Path(pattern=r"^\d{5}$")]
 
 
 class Body(BaseModel):
@@ -60,12 +68,32 @@ class NewReceipt(Body):
     unit_cost: DecimalText | None = None
 
 
+class NewVendorLine(Body):
+    line: str
+    quantity: DecimalText
+    unit_price: DecimalText
+
+
+class NewVendorInvoice(Body):
+    vendor_reference: str = Field(min_length=1, max_length=200)
+    note: str | None = Field(default=None, max_length=4000)
+    lines: list[NewVendorLine]
+
+
+class ItemEdit(Body):
+    amount: DecimalText
+
+
+# What perform returns from a view: the data, and the order whose next actions to offer (None: no order).
+View = Callable[[Session, Any], tuple[dict, int | None]]
+
+
 def create_app(engine: Engine, reference: Reference, settings: Settings, tokens: dict[str, Caller]) -> FastAPI:
     app = FastAPI(title="LegacyParity purchase-to-pay API")
     sessions = sessionmaker(engine)
 
-    def respond(request: Request, status: int = 200, *, data=None, error: Problem | None = None) -> JSONResponse:
-        body = envelope(request.state.request_id, data=data, error=error)
+    def respond(request: Request, status: int = 200, *, data=None, error=None, warnings=(), allowed=()) -> JSONResponse:
+        body = envelope(request.state.request_id, data=data, error=error, warnings=warnings, allowed=allowed)
         return JSONResponse(body, status_code=http_status(error) if error else status)
 
     @app.middleware("http")
@@ -73,8 +101,7 @@ def create_app(engine: Engine, reference: Reference, settings: Settings, tokens:
         request.state.request_id = uuid4().hex
         caller = find_caller(tokens, request.headers.get("authorization"))
         if caller is None:
-            problem = Problem("UNAUTHORIZED", "a valid bearer token is required")
-            response = respond(request, error=problem)
+            response = respond(request, error=Problem("UNAUTHORIZED", "a valid bearer token is required"))
         else:
             request.state.caller = caller
             response = await call_next(request)
@@ -98,9 +125,11 @@ def create_app(engine: Engine, reference: Reference, settings: Settings, tokens:
         request: Request,
         scope: str | None,
         action: Callable[[Guard], Any],
-        view: Callable[[Session, Any], dict],
+        view: View,
         status: int = 200,
+        check: Callable[[Any], tuple[Problem | None, list[str]]] = lambda result: (None, []),
     ) -> JSONResponse:
+        """Run the action and its view in one transaction. A hold, or a problem `check` finds, still commits."""
         caller: Caller = request.state.caller
         if scope is not None:
             require(caller, scope)
@@ -108,7 +137,9 @@ def create_app(engine: Engine, reference: Reference, settings: Settings, tokens:
             guard = Guard(session, reference, settings, actor=caller.name)
             try:
                 result = action(guard)
-                data = view(session, result)
+                found, warnings = check(result)
+                data, order_id = view(session, result)
+                allowed = [] if order_id is None else allowed_actions(session, reference, settings, caller, order_id)
                 session.commit()
             except Held as e:
                 session.commit()  # the hold is stored; the action never ran
@@ -116,29 +147,112 @@ def create_app(engine: Engine, reference: Reference, settings: Settings, tokens:
             except Problem:
                 session.rollback()
                 raise
-        return respond(request, status, data=data)
+        if found is not None:
+            return respond(request, error=found)
+        return respond(request, status, data=data, warnings=warnings, allowed=allowed)
+
+    def order(order_id: int) -> View:
+        return lambda session, _: (order_view(session, order_id), order_id)
+
+    def invoice(invoice_id: int) -> View:
+        def view(session: Session, _) -> tuple[dict, int]:
+            data = invoice_view(session, invoice_id)
+            return data, data["order_id"]
+
+        return view
+
+    def hold(hold_id: int) -> View:
+        def view(session: Session, _) -> tuple[dict, None]:
+            found = session.get(Hold, hold_id)
+            if found is None:
+                raise Problem("NOT_FOUND", f"hold {hold_id}")
+            return hold_view(found), None
+
+        return view
+
+    # Orders
 
     @app.post("/orders", status_code=201)
     def create_order(request: Request, body: NewOrder):
         lines = [OrderLine(f"{n:05d}", x.product, x.quantity, x.unit_price) for n, x in enumerate(body.lines, 1)]
-        return perform(request, "requester", lambda g: g.create_order(lines), order_view, 201)
+        return perform(request, "requester", lambda g: g.create_order(lines), lambda s, o: order(o)(s, o), 201)
 
     @app.get("/orders/{order_id}")
     def get_order(request: Request, order_id: Id):
-        return perform(request, None, lambda g: order_id, order_view)
+        return perform(request, None, lambda g: None, order(order_id))
 
     @app.post("/orders/{order_id}/approve")
     def approve_order(request: Request, order_id: Id):
-        return perform(request, "requester", lambda g: g.approve_order(order_id), lambda s, _: order_view(s, order_id))
+        return perform(request, "requester", lambda g: g.approve_order(order_id), order(order_id))
 
     @app.post("/orders/{order_id}/shipments", status_code=201)
     def create_shipment(request: Request, order_id: Id):
-        view = lambda s, _: order_view(s, order_id)  # noqa: E731
-        return perform(request, "receiver", lambda g: g.create_shipment(order_id), view, 201)
+        return perform(request, "receiver", lambda g: g.create_shipment(order_id), order(order_id), 201)
 
     @app.post("/orders/{order_id}/receipts", status_code=201)
     def receive(request: Request, order_id: Id, body: NewReceipt):
         action = lambda g: g.receive(order_id, body.line, body.quantity, body.unit_cost)  # noqa: E731
-        return perform(request, "receiver", action, lambda s, _: order_view(s, order_id), 201)
+        return perform(request, "receiver", action, order(order_id), 201)
+
+    @app.post("/orders/{order_id}/vendor-invoices", status_code=201)
+    def record_vendor_invoice(request: Request, order_id: Id, body: NewVendorInvoice):
+        lines = [VendorLine(x.line, x.quantity, x.unit_price) for x in body.lines]
+        action = lambda g: g.record_vendor_invoice(order_id, body.vendor_reference, lines, body.note)  # noqa: E731
+        return perform(
+            request, "requester", action, lambda s, v: ({"vendor_invoice_id": v, "order_id": order_id}, order_id), 201
+        )
+
+    # Invoices
+
+    @app.get("/invoices/{invoice_id}")
+    def get_invoice(request: Request, invoice_id: Id):
+        return perform(request, None, lambda g: None, invoice(invoice_id))
+
+    @app.post("/invoices/{invoice_id}/match")
+    def match_invoice(request: Request, invoice_id: Id):
+        def check(result: MatchResult) -> tuple[Problem | None, list[str]]:
+            if result.passed:
+                return None, []
+            if not settings.safety:
+                return None, [ADVISORY]
+            rule = BY_ID["S3"]
+            problem = Blocked(
+                rule.code,
+                "the vendor invoice doesn't match the order, the receipts and the invoice",
+                details={"lines": result.lines},
+                next_steps=["report the mismatch to a person", "don't mark the invoice ready"],
+            )
+            return problem, []
+
+        return perform(request, "requester", lambda g: g.match(invoice_id), invoice(invoice_id), check=check)
+
+    @app.patch("/invoices/{invoice_id}/items/{seq}")
+    def edit_invoice_item(request: Request, invoice_id: Id, seq: Seq, body: ItemEdit):
+        action = lambda g: g.edit_invoice_item(invoice_id, seq, body.amount)  # noqa: E731
+        return perform(request, "requester", action, invoice(invoice_id))
+
+    @app.post("/invoices/{invoice_id}/ready")
+    def mark_invoice_ready(request: Request, invoice_id: Id):
+        action = lambda g: g.set_invoice_status(invoice_id, "INVOICE_READY")  # noqa: E731
+        return perform(request, "requester", action, invoice(invoice_id))
+
+    # Holds
+
+    @app.get("/holds")
+    def list_holds(request: Request):
+        return perform(
+            request, "approver", lambda g: None, lambda s, _: ({"holds": [hold_view(h) for h in pending_holds(s)]}, None)
+        )
+
+    @app.post("/holds/{hold_id}/release")
+    def release_hold(request: Request, hold_id: Id):
+        approver = request.state.caller.name
+        action = lambda g: release(g.session, reference, settings, hold_id, approver)  # noqa: E731
+        return perform(request, "approver", action, hold(hold_id))
+
+    @app.post("/holds/{hold_id}/reject")
+    def reject_hold(request: Request, hold_id: Id):
+        approver = request.state.caller.name
+        return perform(request, "approver", lambda g: reject(g.session, hold_id, approver), hold(hold_id))
 
     return app
