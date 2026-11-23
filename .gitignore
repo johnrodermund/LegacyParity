@@ -1,0 +1,5 @@
+spike/*.log
+.env
+__pycache__/
+.venv/
+build/
