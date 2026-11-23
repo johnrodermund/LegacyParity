@@ -7,8 +7,13 @@ from .conftest import ORDER, get, new_order, post, shipped_order
 
 
 def table_counts(engine):
+    """Rows per table, but the request log: the reads between two counts are logged, dry runs aren't."""
     with engine.connect() as connection:
-        return {t.name: connection.execute(select(func.count()).select_from(t)).scalar() for t in Base.metadata.sorted_tables}
+        return {
+            t.name: connection.execute(select(func.count()).select_from(t)).scalar()
+            for t in Base.metadata.sorted_tables
+            if t.name != "api_request_log"
+        }
 
 
 def test_dry_run_receipt_shows_effects_and_leaves_nothing(api, engine):

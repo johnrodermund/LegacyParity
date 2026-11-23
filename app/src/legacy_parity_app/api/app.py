@@ -6,12 +6,17 @@ from typing import Annotated, Any
 from uuid import uuid4
 
 from fastapi import FastAPI, Path, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from opentelemetry import propagate, trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.trace import SpanKind
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from legacy_parity.core.models import OrderHeader
 from legacy_parity.core.reference import Reference
 from legacy_parity.core.service import OrderLine
 
@@ -19,6 +24,7 @@ from legacy_parity_app.api.allowed import allowed_actions
 from legacy_parity_app.api.auth import Caller, find_caller, require
 from legacy_parity_app.api.dryrun import last_transaction, ledger_since
 from legacy_parity_app.api.idempotency import claim, release_claim, request_hash, store
+from legacy_parity_app.api.trace import ledger_ids, log_request, trace_entries
 from legacy_parity_app.api.envelope import envelope, http_status
 from legacy_parity_app.api.views import hold_view, invoice_view, order_view
 from legacy_parity_app.safety.errors import Blocked, Held, Problem
@@ -91,24 +97,61 @@ class ItemEdit(Body):
 View = Callable[[Session, Any], tuple[dict, int | None]]
 
 
-def create_app(engine: Engine, reference: Reference, settings: Settings, tokens: dict[str, Caller]) -> FastAPI:
+def create_app(
+    engine: Engine,
+    reference: Reference,
+    settings: Settings,
+    tokens: dict[str, Caller],
+    tracer_provider: TracerProvider | None = None,
+) -> FastAPI:
     app = FastAPI(title="LegacyParity purchase-to-pay API")
     sessions = sessionmaker(engine)
+    tracer = (tracer_provider or trace.get_tracer_provider()).get_tracer("legacy_parity_app")
+
+    def send(request: Request, body: dict, status: int, headers: dict | None = None) -> JSONResponse:
+        """Every response leaves through here, so the request log knows its error code."""
+        request.state.error_code = body["error"]["code"] if body.get("error") else None
+        return JSONResponse(body, status, headers=headers)
 
     def respond(request: Request, status: int = 200, *, data=None, error=None, warnings=(), allowed=()) -> JSONResponse:
         body = envelope(request.state.request_id, data=data, error=error, warnings=warnings, allowed=allowed)
-        return JSONResponse(body, status_code=http_status(error) if error else status)
+        return send(request, body, http_status(error) if error else status)
 
     @app.middleware("http")
     async def identify(request: Request, call_next):
+        """Request id, caller, a server span (child of an incoming traceparent), and the request log."""
         request.state.request_id = uuid4().hex
+        request.state.ledger = []
         caller = find_caller(tokens, request.headers.get("authorization"))
-        if caller is None:
-            response = respond(request, error=Problem("UNAUTHORIZED", "a valid bearer token is required"))
-        else:
-            request.state.caller = caller
-            response = await call_next(request)
+        parent = propagate.extract(dict(request.headers))
+        with tracer.start_as_current_span(request.method, context=parent, kind=SpanKind.SERVER) as span:
+            span.set_attribute("parity.request_id", request.state.request_id)
+            if caller is None:
+                response = respond(request, error=Problem("UNAUTHORIZED", "a valid bearer token is required"))
+            else:
+                request.state.caller = caller
+                try:
+                    response = await call_next(request)
+                except Exception:
+                    response = respond(request, error=Problem("INTERNAL", "something failed on the server"))
+            route = request.scope.get("route")
+            span.update_name(f"{request.method} {route.path if route else request.url.path}")
+            span.set_attribute("http.response.status_code", response.status_code)
         response.headers["X-Request-Id"] = request.state.request_id
+        if not getattr(request.state, "dry_run", False):
+            await run_in_threadpool(
+                log_request,
+                sessions,
+                request_id=request.state.request_id,
+                actor=caller.name if caller else None,
+                method=request.method,
+                path=request.url.path,
+                path_params=dict(request.scope.get("path_params") or {}),
+                order_id=getattr(request.state, "order_id", None),
+                status_code=response.status_code,
+                error_code=getattr(request.state, "error_code", None),
+                ledger=request.state.ledger,
+            )
         return response
 
     @app.exception_handler(Problem)
@@ -164,17 +207,24 @@ def create_app(engine: Engine, reference: Reference, settings: Settings, tokens:
                 stored = claim(session, caller.name, key, request_hash(request.method, path, payload))
                 if stored is not None:
                     session.rollback()
-                    return JSONResponse(stored.body, stored.status_code, headers={"Idempotent-Replay": "true"})
+                    return send(request, stored.body, stored.status_code, headers={"Idempotent-Replay": "true"})
                 check_repeat(session, settings, caller.name, fingerprint)
-                result = action(guard)
-                found, warnings = check(result)
-                data, order_id = view(session, result)
+                before = last_transaction(session)
+                with tracer.start_as_current_span(f"guard.{request.scope['endpoint'].__name__}") as span:
+                    span.set_attribute("parity.request_id", request.state.request_id)
+                    result = action(guard)
+                    found, warnings = check(result)
+                    data, order_id = view(session, result)
+                    if order_id is not None:
+                        request.state.order_id = order_id
+                        request.state.ledger = ledger_ids(session, order_id, before)
+                    span.set_attribute("parity.ledger_trans_ids", request.state.ledger)
                 allowed = [] if order_id is None else allowed_actions(session, reference, settings, caller, order_id)
             except Held as e:
                 held = envelope(request.state.request_id, error=e)
                 store(session, caller.name, key, 202, held)
                 session.commit()  # the hold is stored; the action never ran
-                return JSONResponse(held, 202)
+                return send(request, held, 202)
             except Problem as e:
                 session.rollback()
                 if e.code != "IDEMPOTENCY_KEY_REUSED":
@@ -188,10 +238,11 @@ def create_app(engine: Engine, reference: Reference, settings: Settings, tokens:
             done = envelope(request.state.request_id, data=data, warnings=warnings, allowed=allowed)
             store(session, caller.name, key, status, done)
             session.commit()
-        return JSONResponse(done, status)
+        return send(request, done, status)
 
     def rehearse(request: Request, caller: Caller, action, view: View, check) -> JSONResponse:
-        """The whole action, then a rollback: no row, hold, key or refusal is kept."""
+        """The whole action, then a rollback: no row, hold, key, refusal or log entry is kept."""
+        request.state.dry_run = True
         with sessions() as session:
             guard = Guard(session, reference, settings, actor=caller.name)
             try:
@@ -247,6 +298,15 @@ def create_app(engine: Engine, reference: Reference, settings: Settings, tokens:
     @app.get("/orders/{order_id}")
     def get_order(request: Request, order_id: Id):
         return run_read(request, order(order_id))
+
+    @app.get("/orders/{order_id}/trace")
+    def get_trace(request: Request, order_id: Id):
+        def view(session: Session, _) -> tuple[dict, None]:
+            if session.get(OrderHeader, order_id) is None:
+                raise Problem("NOT_FOUND", f"order {order_id}")
+            return {"order_id": order_id, "requests": trace_entries(session, order_id)}, None
+
+        return run_read(request, view)
 
     @app.post("/orders/{order_id}/approve")
     def approve_order(request: Request, order_id: Id):

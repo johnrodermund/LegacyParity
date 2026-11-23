@@ -79,3 +79,19 @@ class IdempotencyRecord(Base):
     status_code: Mapped[int | None]
     body: Mapped[dict | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class RequestLog(Base):
+    """One row per request, dry runs aside, written after the response in a transaction of its own."""
+
+    __tablename__ = "api_request_log"
+    id: Mapped[int] = identity()  # the order requests finished in
+    request_id: Mapped[str] = mapped_column(unique=True)
+    actor: Mapped[str | None]
+    method: Mapped[str]
+    path: Mapped[str]
+    order_id: Mapped[int | None] = mapped_column(index=True)
+    status_code: Mapped[int]
+    error_code: Mapped[str | None]
+    ledger: Mapped[list] = mapped_column(JSON)  # ids of the AcctgTrans this request added
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
