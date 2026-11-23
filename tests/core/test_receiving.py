@@ -112,9 +112,9 @@ def test_same_product_on_two_lines_is_compared_by_product(core):
     assert one(core, Shipment).status_id == "PURCH_SHIP_RECEIVED"  # 15 shipped, 15 received
     assert [i.status_id for i in items(core, o)] == ["ITEM_APPROVED", "ITEM_COMPLETED"]
     assert billed(core) == [("00001", D("5"), D("20")), ("00002", D("5"), D("20"))]  # 10 received, 5 ordered
-    # the extra 5 of line 2 go to the first shipment item of the product, which has no order shipment for line 2
-    assert [i.quantity for i in rows(core, ShipmentItem)] == [D("15"), D("5")]
-    assert [x.quantity for x in rows(core, OrderShipment)] == [D("10"), D("5")]
+    # one shipment item for the product; the extra 5 of line 2 go to it and to line 2's order shipment
+    assert [i.quantity for i in rows(core, ShipmentItem)] == [D("20")]
+    assert [x.quantity for x in rows(core, OrderShipment)] == [D("10"), D("10")]
 
 
 def test_receipt_after_completion_is_accepted(core):
@@ -174,3 +174,10 @@ def test_failure_in_a_late_rule_leaves_nothing(core, monkeypatch):
     for model in (ShipmentReceipt, InventoryItem, Invoice, AcctgTrans):
         assert rows(core, model) == [], model
     assert (order(core, o).status_id, one(core, Shipment).status_id) == ("ORDER_APPROVED", "PURCH_SHIP_SHIPPED")
+
+
+def test_receiving_one_line_of_a_shared_shipment_item(core):
+    o, s = shipped(core, line(quantity="7"), line("00002", quantity="3"))
+    receive(core, o, s, "5", seq="00002")
+    assert [i.quantity for i in rows(core, ShipmentItem)] == [D("12")]
+    assert [x.quantity for x in rows(core, OrderShipment)] == [D("7"), D("5")]

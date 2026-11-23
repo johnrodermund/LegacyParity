@@ -3,7 +3,7 @@ import pytest
 from legacy_parity.core.errors import NotRecorded, Refused
 from legacy_parity.core.models import OrderHeader, OrderItem, OrderShipment, Shipment, ShipmentItem
 
-from .helpers import D, items, line, one, order, rows
+from .helpers import D, items, line, one, order, rows  # noqa: F401
 
 TWO_LINES = [line(), line("00002", "GZ-2644", "5", "30")]
 
@@ -138,3 +138,40 @@ def test_unknown_order_refused(core):
     for action in (core.approve_order, core.create_shipment):
         with refused("NOT_FOUND"):
             action(999999)
+
+
+def test_approve_leaves_completed_and_cancelled_items(core):
+    o = core.create_order([line(), line("00002", "GZ-2644", "5", "30"), line("00003", "GZ-2644", "1", "30")])
+    first, _, third = items(core, o)
+    first.status_id, third.status_id = "ITEM_COMPLETED", "ITEM_CANCELLED"
+    core.session.flush()
+    core.approve_order(o)
+    assert [i.status_id for i in items(core, o)] == ["ITEM_COMPLETED", "ITEM_APPROVED", "ITEM_CANCELLED"]
+
+
+def test_approve_skips_an_item_the_table_does_not_let_change(core):
+    o = core.create_order([line(), line("00002", "GZ-2644", "5", "30")])
+    items(core, o)[0].status_id = "ITEM_REJECTED"
+    core.session.flush()
+    core.approve_order(o)
+    assert [i.status_id for i in items(core, o)] == ["ITEM_REJECTED", "ITEM_APPROVED"]
+
+
+def test_item_received_before_approval_is_not_shipped(core):
+    o = core.create_order([line(quantity="7"), line("00002", "GZ-2644", "3", "30")])
+    core.receive(o, "00001", D("7"), D("20"), None)
+    core.approve_order(o)
+    core.create_shipment(o)
+    assert [i.status_id for i in items(core, o)] == ["ITEM_COMPLETED", "ITEM_APPROVED"]
+    assert [(i.product_id, i.quantity) for i in rows(core, ShipmentItem)] == [("GZ-2644", D("3"))]
+
+
+def test_same_product_shares_one_shipment_item(core):
+    o = core.create_order([line(quantity="7"), line("00002", quantity="3")])
+    core.approve_order(o)
+    core.create_shipment(o)
+    assert [(i.seq, i.quantity) for i in rows(core, ShipmentItem)] == [("00001", D("10"))]
+    assert [(x.order_item_seq, x.shipment_item_seq, x.quantity) for x in rows(core, OrderShipment)] == [
+        ("00001", "00001", D("7")),
+        ("00002", "00001", D("3")),
+    ]

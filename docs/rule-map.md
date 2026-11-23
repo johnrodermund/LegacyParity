@@ -6,8 +6,8 @@ commit `ed7d8095d378beb8f81285f69e8890bb8bc1fd74`, with line numbers.
 | Id | When | Does | Source |
 |---|---|---|---|
 | O1 | create_order | Totals each line at order scale, then sums. Nothing updates the total later. | order/src/main/java/org/apache/ofbiz/order/order/OrderReadHelper.java 2950-2959, 3168-3226 |
-| O2 | approve_order | Approves the order and its items. The same status again has no effect; a change the table lacks is refused. | order/src/main/java/org/apache/ofbiz/order/order/OrderServices.java 2543-2600 |
-| S1 | create_shipment | Ships every approved item in full, in one shipment that starts as shipped. No approved item: refused. | product/src/main/groovy/org/apache/ofbiz/product/shipment/ShipmentServices.groovy 875-919, 996-1035 |
+| O2 | approve_order | Approves the order, and each item that isn't completed or cancelled when the status table allows it. The same status again has no effect; an order change the table lacks is refused. | order/src/main/java/org/apache/ofbiz/order/order/OrderServices.java 2543-2600, 2395-2499 |
+| S1 | create_shipment | Ships every approved item in full, in one shipment that starts as shipped; items of one product share a shipment item. No approved item: refused. | product/src/main/groovy/org/apache/ofbiz/product/shipment/ShipmentServices.groovy 875-919, 996-1035; product/minilang/shipment/issuance/IssuanceServices.xml 65-89, 363-432 |
 | V1 | receive | Refused when nothing is accepted. The order's and the item's status aren't checked. | product/src/main/groovy/org/apache/ofbiz/product/shipment/ShipmentReceiptServices.groovy 76-80 |
 | V2 | receive | Creates a new inventory item at the receipt's cost, then the receipt, then runs the receipt's rules, and R5 last. | product/src/main/groovy/org/apache/ofbiz/product/shipment/ShipmentReceiptServices.groovy 121-185 |
 | R1 | a receipt is created for an order | Completes each item whose received total reaches its quantity, and the order once every item is completed. Stored directly: the status table isn't consulted, so an unapproved order can complete. | product/servicedef/secas_shipment.xml 156-159; order/minilang/order/OrderSimpleMethods.xml 52-120 |

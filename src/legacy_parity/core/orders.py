@@ -72,8 +72,9 @@ def create_order(session: Session, reference: Reference, lines: Sequence[OrderLi
 @rule(
     "O2",
     when="approve_order",
-    does="Approves the order and its items. The same status again has no effect; a change the table lacks is refused.",
-    source="order/src/main/java/org/apache/ofbiz/order/order/OrderServices.java 2543-2600",
+    does="Approves the order, and each item that isn't completed or cancelled when the status table allows it. The same "
+    "status again has no effect; an order change the table lacks is refused.",
+    source="order/src/main/java/org/apache/ofbiz/order/order/OrderServices.java 2543-2600, 2395-2499",
 )
 def approve(session: Session, reference: Reference, order: OrderHeader) -> None:
     if order.status_id == "ORDER_APPROVED":
@@ -84,14 +85,17 @@ def approve(session: Session, reference: Reference, order: OrderHeader) -> None:
         raise NotRecorded(f"approving from {order.status_id}")
     order.status_id = "ORDER_APPROVED"
     for item in order_items(session, order.id):
-        item.status_id = "ITEM_APPROVED"
+        if item.status_id not in ("ITEM_COMPLETED", "ITEM_CANCELLED") and reference.allows(item.status_id, "ITEM_APPROVED"):
+            item.status_id = "ITEM_APPROVED"
 
 
 @rule(
     "S1",
     when="create_shipment",
-    does="Ships every approved item in full, in one shipment that starts as shipped. No approved item: refused.",
-    source="product/src/main/groovy/org/apache/ofbiz/product/shipment/ShipmentServices.groovy 875-919, 996-1035",
+    does="Ships every approved item in full, in one shipment that starts as shipped; items of one product share a "
+    "shipment item. No approved item: refused.",
+    source="product/src/main/groovy/org/apache/ofbiz/product/shipment/ShipmentServices.groovy 875-919, 996-1035; "
+    "product/minilang/shipment/issuance/IssuanceServices.xml 65-89, 363-432",
 )
 def ship(session: Session, order: OrderHeader) -> Shipment:
     items = [i for i in order_items(session, order.id) if i.status_id == "ITEM_APPROVED"]
@@ -102,16 +106,24 @@ def ship(session: Session, order: OrderHeader) -> Shipment:
     shipment = Shipment(order_id=order.id, status_id="PURCH_SHIP_SHIPPED")
     session.add(shipment)
     session.flush()
-    for n, item in enumerate(items, 1):
-        seq = f"{n:05d}"
-        session.add(ShipmentItem(shipment_id=shipment.id, seq=seq, product_id=item.product_id, quantity=item.quantity))
-        session.flush()
+    shared: dict[str, ShipmentItem] = {}
+    for item in items:
+        shipment_item = shared.get(item.product_id)
+        if shipment_item is None:
+            seq = f"{len(shared) + 1:05d}"
+            shipment_item = ShipmentItem(shipment_id=shipment.id, seq=seq, product_id=item.product_id, quantity=item.quantity)
+            shared[item.product_id] = shipment_item
+            session.add(shipment_item)
+            session.flush()
+        else:
+            shipment_item.quantity += item.quantity
+        # One order shipment per order item and shipment item: a repeated one would be added to, but can't occur here.
         session.add(
             OrderShipment(
                 order_id=order.id,
                 order_item_seq=item.seq,
                 shipment_id=shipment.id,
-                shipment_item_seq=seq,
+                shipment_item_seq=shipment_item.seq,
                 quantity=item.quantity,
             )
         )
