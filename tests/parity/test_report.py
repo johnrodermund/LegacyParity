@@ -15,8 +15,13 @@ HOLDOUT = ("03", "08", "11", "13", "17")
 
 @pytest.fixture
 def run(engine, tmp_path):
+    """On a copy of the recordings with the holdout sealed again, whether or not the real one has been opened."""
+    sealed = tmp_path / "sealed"
+    shutil.copytree(ROOT / "recordings", sealed, ignore=shutil.ignore_patterns("HOLDOUT_OPENED"))
+
     def run(*argv):
-        return main(["--out", str(tmp_path / "out"), *argv], session_factory=sessionmaker(engine))
+        paths = ["--out", str(tmp_path / "out"), "--recordings", str(sealed)]
+        return main([*paths, *argv], session_factory=sessionmaker(engine))
 
     return run
 
