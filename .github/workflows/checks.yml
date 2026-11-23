@@ -1,0 +1,27 @@
+# Runs the same checks as `docker compose up --build --abort-on-container-exit --exit-code-from checks`:
+# root tests, parity against the recordings, app tests, and the agent evals replayed from recordings.
+# No API key and no secrets: replay needs neither.
+name: checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parity, safety, API and agent evals
+        run: docker compose up --build --abort-on-container-exit --exit-code-from checks
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: out/
+          if-no-files-found: ignore
