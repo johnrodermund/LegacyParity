@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:16.4
+    environment: # fixed local test values
+      POSTGRES_USER: parity
+      POSTGRES_PASSWORD: parity
+      POSTGRES_DB: parity
+    ports: ["127.0.0.1:5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U parity -d parity"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

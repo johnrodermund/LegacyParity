@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Purchase-to-pay rebuilt from Apache OFBiz, checked against recorded results"
 requires-python = ">=3.13"
 dependencies = [
+    "psycopg[binary]>=3.3.9",
     "pyyaml>=6.0.4",
+    "sqlalchemy>=2,<3",
 ]
 
 [build-system]
