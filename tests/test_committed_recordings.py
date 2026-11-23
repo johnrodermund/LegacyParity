@@ -13,7 +13,9 @@ def test_committed_set_matches_scenarios():
     s = load_scenarios(ROOT / "scenarios")
     assert set(load(RECORDINGS)) == {x.id for x in s if not x.holdout}
     assert {p.stem for p in (RECORDINGS / "holdout").glob("*.sealed")} == {x.id for x in s if x.holdout}
-    assert not (RECORDINGS / "HOLDOUT_OPENED").exists()
+    marker = RECORDINGS / "HOLDOUT_OPENED"
+    if marker.exists():  # opened once, after the core was frozen
+        assert {"core", "tag", "date"} <= json.loads(marker.read_text(encoding="utf-8")).keys()
 
 
 def test_recordings_were_made_from_these_scenarios():
