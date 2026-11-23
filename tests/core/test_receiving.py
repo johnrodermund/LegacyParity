@@ -146,7 +146,7 @@ def test_unknown_line_zero_cost_and_foreign_shipment_not_recorded(core):
     for args in ({"seq": "00009"}, {"cost": "0"}, {"cost": "-1"}, {"cost": "0.0000001"}):
         with pytest.raises(NotRecorded):
             receive(core, o, s, "10", **args)
-    for shipment, quantity in ((other, "10"), (999999, "10"), (s, "0.0000001")):
+    for shipment, quantity in ((other, "10"), (999999, "10"), (s, "0.0000001"), (s, "1000000000000")):
         with pytest.raises(NotRecorded):
             receive(core, o, shipment, quantity)
     assert rows(core, ShipmentReceipt) == []

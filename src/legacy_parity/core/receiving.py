@@ -19,7 +19,7 @@ from legacy_parity.core.models import (
     ShipmentItem,
     ShipmentReceipt,
 )
-from legacy_parity.core.money import dec, scaled
+from legacy_parity.core.money import dec, fits, scaled
 from legacy_parity.core.orders import order_items
 from legacy_parity.core.reference import Reference
 from legacy_parity.core.rules import rule
@@ -90,6 +90,8 @@ def receive(
         raise NotRecorded(f"receiving against shipment {shipment_id}, which isn't order {order.id}'s")
     if quantity != scaled(quantity, QUANTITY) or unit_cost != scaled(unit_cost, UNIT_COST):
         raise NotRecorded(f"receiving {quantity} at {unit_cost}, with more decimals than OFBiz stores")
+    if not fits(quantity, QUANTITY) or not fits(unit_cost, UNIT_COST):
+        raise NotRecorded(f"receiving {quantity} at {unit_cost}, more than OFBiz can store")
     if scaled(unit_cost, UNIT_PRICE) <= 0:
         raise NotRecorded(f"receiving at a cost of {unit_cost}")
     return create_receipt(session, reference, item, quantity, unit_cost, shipment)

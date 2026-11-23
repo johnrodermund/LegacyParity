@@ -157,3 +157,9 @@ def test_lines_that_do_not_add_up_are_not_posted(core):
         ready(core, one(core, Invoice).id)
     assert one(core, Invoice).status_id == "INVOICE_IN_PROCESS"
     assert postings(core) == []
+
+
+def test_amount_too_large_to_store_is_not_recorded(core):
+    invoice = invoiced(core)
+    with pytest.raises(NotRecorded):
+        core.edit_invoice_item(invoice, "00001", D("1000000000000000"))

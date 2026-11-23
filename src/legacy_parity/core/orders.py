@@ -15,7 +15,7 @@ from legacy_parity.core.models import (
     Shipment,
     ShipmentItem,
 )
-from legacy_parity.core.money import dec, scaled
+from legacy_parity.core.money import dec, fits, scaled
 from legacy_parity.core.reference import Reference
 from legacy_parity.core.rules import rule
 
@@ -54,7 +54,7 @@ def create_order(session: Session, reference: Reference, lines: Sequence[OrderLi
         quantity, price = scaled(dec(line.quantity), QUANTITY), scaled(dec(line.unit_price), UNIT_PRICE)
         if line.product_id not in PRODUCTS:
             raise NotRecorded(f"product {line.product_id}")
-        if quantity <= 0 or price <= 0:
+        if quantity <= 0 or price <= 0 or not fits(quantity, QUANTITY) or not fits(price, UNIT_PRICE):
             raise NotRecorded(f"an order line of {quantity} at {price}")
         items.append(
             OrderItem(seq=line.seq, product_id=line.product_id, quantity=quantity, unit_price=price, status_id="ITEM_CREATED")

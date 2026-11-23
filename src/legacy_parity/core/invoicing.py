@@ -14,7 +14,7 @@ from legacy_parity.core.models import (
     Shipment,
     ShipmentReceipt,
 )
-from legacy_parity.core.money import dec, scaled
+from legacy_parity.core.money import dec, fits, scaled
 from legacy_parity.core.reference import Reference
 from legacy_parity.core.rules import rule
 
@@ -87,6 +87,8 @@ def create_invoice(session: Session, reference: Reference, shipment: Shipment) -
 )
 def edit_item(session: Session, invoice: Invoice, seq: str, amount: Decimal) -> None:
     amount = scaled(dec(amount), INVOICE_AMOUNT)
+    if not fits(amount, INVOICE_AMOUNT):
+        raise NotRecorded(f"an invoice amount of {amount}, more than OFBiz can store")
     if invoice.status_id != "INVOICE_IN_PROCESS":
         raise Refused("INVOICE_NOT_IN_PROCESS", f"invoice {invoice.id} is {invoice.status_id}")
     item = session.get(InvoiceItem, (invoice.id, seq))

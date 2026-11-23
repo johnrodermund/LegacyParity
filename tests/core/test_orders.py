@@ -119,6 +119,8 @@ def test_second_shipment_is_not_recorded(core):
         pytest.param([line(product="GZ-1005")], id="another product"),
         pytest.param([line(), line()], id="repeated sequence"),
         pytest.param([], id="no lines"),
+        pytest.param([line(quantity="1000000000000")], id="quantity too large to store"),
+        pytest.param([line(price="1000000000000000")], id="price too large to store"),
     ],
 )
 def test_unrecorded_orders(core, lines):

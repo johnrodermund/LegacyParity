@@ -13,5 +13,10 @@ def dec(value: Decimal | str) -> Decimal:
     return number
 
 
+def fits(value: Decimal, scale: int) -> bool:
+    """Whether a NUMERIC(18, scale) column can hold it."""
+    return abs(value) < Decimal(10) ** (18 - scale)
+
+
 def scaled(value: Decimal, scale: int) -> Decimal:
     return value.quantize(Decimal(1).scaleb(-scale), ROUND_HALF_UP)

@@ -134,3 +134,16 @@ def test_switching_a_rule_off_is_possible(session, reference, monkeypatch):
     monkeypatch.setitem(rules.ALL, "R1", replace(rules.ALL["R1"], run=lambda *_: None))
     events = replay(scenario(CREATE, APPROVE, SHIP, receive("10")), session, reference)
     assert events[-1]["state"]["order"]["statusId"] == "ORDER_APPROVED"
+
+
+def test_refused_second_shipment_receives_without_one(session, reference):
+    # as the recorder does: the shipment id is whatever the last create_shipment returned, nothing if refused
+    events = replay(scenario(CREATE, APPROVE, SHIP, receive("10"), SHIP, receive("1")), session, reference)
+    assert [e["outcome"] for e in events] == ["ok", "ok", "ok", "ok", "refused", "ok"]  # nothing approved is left
+    assert events[-1]["state"]["receipts"][-1]["shipmentId"] is None
+
+
+def test_receiving_without_an_order_is_not_recorded(session, reference):
+    # OFBiz would make a receipt without an order: not recorded
+    events = replay(scenario(receive("10")), session, reference)
+    assert [e["outcome"] for e in events] == ["not recorded"]

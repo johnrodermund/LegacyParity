@@ -105,3 +105,18 @@ def test_sealed_holdout_is_not_replayed(run, report, capsys):
 def test_output_folder_ignores_itself(run, tmp_path):
     run()
     assert (tmp_path / "out/.gitignore").read_text() == "*\n"
+
+
+def test_database_lost_during_the_run_exits_2(run, tmp_path, capsys, monkeypatch):
+    from sqlalchemy.exc import OperationalError
+
+    from legacy_parity.parity import __main__ as command
+
+    def lost(*_):
+        raise OperationalError("SELECT 1", {}, Exception("server closed the connection unexpectedly"))
+
+    monkeypatch.setattr(command, "replay", lost)
+    assert run() == 2
+    captured = capsys.readouterr()
+    assert "DATABASE_URL" in captured.err and " of " not in captured.out
+    assert not (tmp_path / "out/report.md").exists()

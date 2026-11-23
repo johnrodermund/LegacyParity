@@ -93,6 +93,17 @@ def load(root: Path, holdout: bool = False) -> dict[str, list[dict]]:
     return {c["scenario"]: c["steps"] for c in contents}
 
 
+def sealed_ids(root: Path) -> dict[str, str]:
+    """Scenario id inside each sealed file, by file name, without returning anything else. Unreadable: ValueError."""
+    ids = {}
+    for path in sorted((root / "holdout").glob("*.sealed")):
+        try:
+            ids[path.stem] = json.loads(gzip.decompress(base64.b64decode(path.read_bytes(), validate=False)))["scenario"]
+        except (ValueError, OSError, KeyError, TypeError, EOFError):
+            raise ValueError(f"{path.name} can't be read") from None
+    return ids
+
+
 def _complete(s: Scenario, events: list[dict]) -> bool:
     return [(e["index"], e["action"]) for e in events] == [(i, a.do) for i, a in enumerate(s.actions)]
 

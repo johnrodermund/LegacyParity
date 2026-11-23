@@ -70,9 +70,12 @@ class _Replay:
         self.core.approve_order(self._order())
 
     def create_shipment(self) -> None:
+        self.shipment_id = None  # as the recorder: the last attempt's shipment, nothing if it was refused
         self.shipment_id = self.core.create_shipment(self._order())
 
     def receive(self, line: str, qty: str, cost: str) -> None:
+        if self.order_id is None:
+            raise NotRecorded("receiving without an order")  # OFBiz would make a receipt without one
         self.core.receive(self._order(), line, Decimal(qty), Decimal(cost), self.shipment_id)
 
     def edit_invoice_item(self, invoice: str, item: str, price: str) -> None:
