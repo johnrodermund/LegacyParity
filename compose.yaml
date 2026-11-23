@@ -21,3 +21,17 @@ services:
       DATABASE_URL: postgresql+psycopg://parity:parity@db:5432/parity
     volumes: ["./out:/app/out"]
     command: sh -c "uv run --frozen pytest -q -m 'not git' && uv run --frozen python -m legacy_parity.parity && uv run --frozen --project app pytest -q app/tests -m 'not git'"
+
+  # The API for an agent or a person. Not part of the checks: start it with `docker compose up -d --build --wait db api`.
+  api:
+    build: .
+    profiles: ["api"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: # fixed local test values
+      DATABASE_URL: postgresql+psycopg://parity:parity@db:5432/parity
+      PARITY_SAFETY: ${PARITY_SAFETY:-on}
+      PARITY_TOKENS: '{"agent-test-token": {"name": "agent", "scopes": ["requester", "receiver"]}, "approver-test-token": {"name": "approver", "scopes": ["approver"]}}'
+    ports: ["127.0.0.1:8000:8000"]
+    command: uv run --frozen --project app uvicorn legacy_parity_app.api.main:app --host 0.0.0.0 --port 8000

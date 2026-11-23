@@ -1,6 +1,6 @@
 # LegacyParity: context
 
-Status: 2026-11-23. Plans 1 (recordings) and 2 (core and parity harness) done. The core matches OFBiz on 15 of 15 open scenarios and 5 of 5 holdout scenarios on the first opening (`parity-results.md`, tag `core-frozen`). Plan 3 (safety layer and API) is next.
+Status: 2026-11-23. Plans 1 (recordings) and 2 (core and parity harness) done. The core matches OFBiz on 15 of 15 open scenarios and 5 of 5 holdout scenarios on the first opening (`parity-results.md`, tag `core-frozen`). Plan 3 (safety layer and API) is done on branch `feat/api`, in the separate `app/` project so the frozen core and its hash stay untouched; `docs/intended-differences.md` lists every API difference by rule. Plan 4 (agent, evals, README) is next.
 
 ## Goal
 
