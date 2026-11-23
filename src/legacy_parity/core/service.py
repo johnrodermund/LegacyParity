@@ -7,9 +7,9 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from legacy_parity.core import orders, receiving
+from legacy_parity.core import invoicing, orders, receiving
 from legacy_parity.core.errors import Refused
-from legacy_parity.core.models import OrderHeader
+from legacy_parity.core.models import Invoice, OrderHeader
 from legacy_parity.core.orders import OrderLine
 from legacy_parity.core.reference import Reference
 
@@ -36,6 +36,22 @@ class Core:
     def receive(self, order_id: int, seq: str, quantity: Decimal, unit_cost: Decimal, shipment_id: int | None) -> int:
         with self._locked(order_id) as order:
             return receiving.receive(self.session, self.reference, order, seq, quantity, unit_cost, shipment_id).id
+
+    def edit_invoice_item(self, invoice_id: int, seq: str, amount: Decimal) -> None:
+        with self._locked_invoice(invoice_id) as invoice:
+            invoicing.edit_item(self.session, invoice, seq, amount)
+
+    def set_invoice_status(self, invoice_id: int, status_id: str) -> None:
+        with self._locked_invoice(invoice_id) as invoice:
+            invoicing.set_status(self.session, self.reference, invoice, status_id)
+
+    @contextmanager
+    def _locked_invoice(self, invoice_id: int) -> Iterator[Invoice]:
+        order_id = self.session.scalars(select(Invoice.order_id).where(Invoice.id == invoice_id)).first()
+        if order_id is None:
+            raise Refused("NOT_FOUND", f"invoice {invoice_id}")
+        with self._locked(order_id):
+            yield self.session.get_one(Invoice, invoice_id)
 
     @contextmanager
     def _locked(self, order_id: int) -> Iterator[OrderHeader]:

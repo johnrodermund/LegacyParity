@@ -73,6 +73,7 @@ def test_a_receipt_is_billed_once(core, reference):
     o, s = shipped(core)
     receive(core, o, s, "10")
     items(core, o)[0].quantity = D("12")  # so the line would still allow 2
+    core.session.flush()
     invoicing.create_invoice(core.session, reference, one(core, Shipment))
     assert billed(core) == [("00001", D("10"), D("20"))]
 
