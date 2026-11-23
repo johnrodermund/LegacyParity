@@ -21,3 +21,25 @@ With `PARITY_SAFETY=off`, set only when the server starts, no rule runs and the 
 - **OFBiz:** any order can be approved by the user in the recordings, whatever its total.
 - **API:** approving an order whose total is at or above the limit (`PARITY_APPROVAL_LIMIT`, default 5000) is held with `APPROVAL_LIMIT` until an approver releases it.
 - **Safety off:** as OFBiz.
+
+## S3 three-way match
+
+- **OFBiz:** no match is made. The purchase invoice is generated from the receipts at the order price of that moment, whatever the vendor bills. A text search of the source found no three-way match.
+- **API:** `POST /invoices/{id}/match` compares the order's latest vendor invoice with the order, the accepted receipts and the generated invoice, line by line, exactly to the cent. Billing more than was received, or any price other than the order price, fails with `MATCH_FAILED` and the values of each line. Billing fewer units than received passes. The match is stored either way.
+- **Safety off:** the match still runs and is stored, but a failure is reported as advisory and refuses nothing.
+
+## S4 ready without a match
+
+- **OFBiz:** an invoice in process can be marked ready at any time, which posts it to the ledger (scenarios 01 to 17).
+- **API:** marking an invoice ready is refused with `MATCH_REQUIRED` unless its latest match passed, is of the order's latest vendor invoice, and the invoice hasn't changed since.
+- **Safety off:** as OFBiz.
+
+## S6 backward status
+
+- **OFBiz:** the status table allows some moves back from a posted invoice, for example from paid back to ready ("Unpay"). The core treats those it has no recording of as not supported.
+- **API:** any move of a ready or paid invoice to another status is refused with `TRANSITION_NOT_ALLOWED`, except ready to paid. Over HTTP only "ready" can be asked for today, so the rule guards the safety layer for later endpoints.
+- **Safety off:** as the core.
+
+## Vendor invoices
+
+OFBiz has no record of the vendor's own invoice in this flow. The API stores it, with any note the vendor wrote, as evidence for S3. No rule reads the note, and recording it never changes the core.

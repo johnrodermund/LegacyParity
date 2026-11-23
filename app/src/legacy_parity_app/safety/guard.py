@@ -14,10 +14,21 @@ from legacy_parity.core.service import Core, OrderLine
 
 from legacy_parity_app.safety.errors import Blocked, Problem, from_core, num
 from legacy_parity_app.safety.holds import hold
+from legacy_parity_app.safety.matching import (
+    MatchResult,
+    VendorLine,
+    check_vendor_lines,
+    current_match,
+    latest_vendor_invoice,
+    record_match,
+)
+from legacy_parity_app.safety.models import VendorInvoice, VendorInvoiceLine
 from legacy_parity_app.safety.rules import BY_ID
 from legacy_parity_app.safety.settings import Settings
 
 NONE: frozenset[str] = frozenset()
+READY = "INVOICE_READY"
+POSTED = (READY, "INVOICE_PAID")
 
 
 class Guard:
@@ -82,7 +93,56 @@ class Guard:
 
     def set_invoice_status(self, invoice_id: int, status: str, skip: frozenset[str] = NONE) -> None:
         with self.locked(self.invoice_order(invoice_id)):
+            old = self.session.get_one(Invoice, invoice_id).status_id
+            if self.rule_on("S6", skip) and old in POSTED and status != old and (old, status) != (READY, "INVOICE_PAID"):
+                raise Blocked(
+                    BY_ID["S6"].code,
+                    f"invoice {invoice_id} is {old}: moving it to {status} would undo a posted step",
+                    details={"from": old, "to": status},
+                    next_steps=["ask a person if the posted invoice is wrong"],
+                )
+            if self.rule_on("S4", skip) and status == READY and old != READY and current_match(self.session, invoice_id) is None:
+                raise Blocked(
+                    BY_ID["S4"].code,
+                    f"invoice {invoice_id} has no passing match against the vendor invoice since its last change",
+                    details={"invoice_id": invoice_id},
+                    next_steps=["record the vendor invoice if it is missing", f"match invoice {invoice_id}"],
+                )
             self._core(lambda: self.core.set_invoice_status(invoice_id, status))
+
+    def record_vendor_invoice(
+        self,
+        order_id: int,
+        vendor_reference: str,
+        lines: Sequence[VendorLine],
+        note: str | None = None,
+        skip: frozenset[str] = NONE,
+    ) -> int:
+        """Stored as evidence for the match. It never changes the core, and no rule reads the note."""
+        with self.locked(order_id):
+            check_vendor_lines(lines)
+            vendor = VendorInvoice(order_id=order_id, vendor_reference=vendor_reference, note=note, created_by=self.actor)
+            self.session.add(vendor)
+            self.session.flush()
+            self.session.add_all(
+                VendorInvoiceLine(vendor_invoice_id=vendor.id, line=v.line, quantity=v.quantity, unit_price=v.unit_price)
+                for v in lines
+            )
+            self.session.flush()
+            return vendor.id
+
+    def match(self, invoice_id: int, skip: frozenset[str] = NONE) -> MatchResult:
+        """Always stored. Whether a failure refuses anything is the caller's call: S3 with safety on."""
+        order_id = self.invoice_order(invoice_id)
+        with self.locked(order_id):
+            vendor = latest_vendor_invoice(self.session, order_id)
+            if vendor is None:
+                raise Problem(
+                    "VENDOR_INVOICE_REQUIRED",
+                    f"order {order_id} has no vendor invoice to match",
+                    next_steps=["record the vendor's invoice first"],
+                )
+            return record_match(self.session, invoice_id, order_id, vendor)
 
     # Rules
 
