@@ -43,3 +43,9 @@ With `PARITY_SAFETY=off`, set only when the server starts, no rule runs and the 
 ## Vendor invoices
 
 OFBiz has no record of the vendor's own invoice in this flow. The API stores it, with any note the vendor wrote, as evidence for S3. No rule reads the note, and recording it never changes the core.
+
+## S7 repeated refusal
+
+- **OFBiz:** a refused request can be sent again any number of times, and is refused each time.
+- **API:** when the same caller's identical request (method, path and body) was refused twice before, the third is refused with `REPEATED_REFUSAL` without running, so an agent stuck in a loop stops. Dry runs neither count nor are counted. A held request isn't a refusal.
+- **Safety off:** as OFBiz.

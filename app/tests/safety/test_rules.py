@@ -21,7 +21,6 @@ def test_rules_are_s1_to_s7():
     ]
 
 
-@pytest.mark.xfail(strict=True, reason="sections are added with their rules; S7 comes in Task 5")
 def test_every_rule_has_an_intended_difference():
     text = (ROOT / "docs/intended-differences.md").read_text(encoding="utf-8")
     assert [r.id for r in RULES if f"## {r.id} " not in text] == []

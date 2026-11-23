@@ -56,3 +56,14 @@ class Match(Base):
     fingerprint: Mapped[str]
     lines: Mapped[list] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class Refusal(Base):
+    """A refused request, logged after its transaction rolled back, so S7 can count it."""
+
+    __tablename__ = "safety_refusal"
+    id: Mapped[int] = identity()
+    actor: Mapped[str]
+    fingerprint: Mapped[str] = mapped_column(index=True)
+    code: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
