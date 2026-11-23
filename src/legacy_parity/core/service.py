@@ -2,11 +2,12 @@
 
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from decimal import Decimal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from legacy_parity.core import orders
+from legacy_parity.core import orders, receiving
 from legacy_parity.core.errors import Refused
 from legacy_parity.core.models import OrderHeader
 from legacy_parity.core.orders import OrderLine
@@ -31,6 +32,10 @@ class Core:
     def create_shipment(self, order_id: int) -> int:
         with self._locked(order_id) as order:
             return orders.ship(self.session, order).id
+
+    def receive(self, order_id: int, seq: str, quantity: Decimal, unit_cost: Decimal, shipment_id: int | None) -> int:
+        with self._locked(order_id) as order:
+            return receiving.receive(self.session, self.reference, order, seq, quantity, unit_cost, shipment_id).id
 
     @contextmanager
     def _locked(self, order_id: int) -> Iterator[OrderHeader]:
