@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from legacy_parity.normalize import normalize
-from legacy_parity.scenarios import Scenario
+from legacy_parity.scenarios import Scenario, input_hash
 
 MARKER = "HOLDOUT_OPENED"
 
@@ -73,6 +73,9 @@ def write(root: Path, scenarios: list[Scenario], result: Result, header: dict) -
             path = opened / f"{s.id}.json"
         path.write_text(text, encoding="utf-8", newline="\n")
         written.add(path)
+    inputs = {s.id: input_hash(s) for s in scenarios if s.id in result.stable}
+    text = json.dumps(inputs, indent=2, sort_keys=True) + "\n"
+    (root / "inputs.json").write_text(text, encoding="utf-8", newline="\n")
     for path in (*opened.glob("*.json"), *sealed.glob("*.sealed")):
         if path not in written:
             path.unlink()

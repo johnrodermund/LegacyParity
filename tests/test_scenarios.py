@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from legacy_parity.scenarios import ScenarioError, load_scenarios, to_recorder_json
+from legacy_parity.scenarios import ScenarioError, input_hash, load_scenarios, to_recorder_json
 
 SCENARIOS = Path(__file__).parent.parent / "scenarios"
 
@@ -69,6 +69,10 @@ def test_float_qty_rejected(tmp_path):
         pytest.param('    qty: "10"', '    qty: "10"\n    cost: 25', "cost.*quoted", id="unquoted cost"),
         pytest.param("actions:", "actions: [", "YAML", id="YAML syntax error"),
         pytest.param(BASE, "- just a list\n", "mapping", id="not a mapping"),
+        pytest.param("product: GZ-1000", "product: GZ-100", "product.*GZ-100", id="misspelled product"),
+        pytest.param('seq: "00001"', 'seq: "1"', "seq.*five digits", id="seq not five digits"),
+        pytest.param("holdout: false", "holdout: true\nholdout: false", "holdout.*twice", id="repeated top-level key"),
+        pytest.param('    qty: "10"', '    qty: "10"\n    qty: "11"', "qty.*twice", id="repeated argument"),
         pytest.param("title: Minimal", 'title: ""', "title is empty", id="empty text"),
         pytest.param(BASE[BASE.index("actions:") :], "actions: []\n", "actions", id="no actions"),
         pytest.param("  - do: create_order", "  - create_order", "action 1: missing field do", id="action without do"),
@@ -96,6 +100,24 @@ def test_invoice_position_must_be_one_or_more(tmp_path):
     action = '  - {do: edit_invoice_item, invoice: "0", item: "1", price: "25"}\n'
     with pytest.raises(ScenarioError, match=r"01-x\.yaml.*invoice"):
         load_text(tmp_path, BASE + action)
+
+
+def test_misspelled_status_rejected(tmp_path):
+    action = '  - {do: set_invoice_status, invoice: "1", status: INVOICE_REDY}\n'
+    with pytest.raises(ScenarioError, match=r"01-x\.yaml.*status.*INVOICE_REDY"):
+        load_text(tmp_path, BASE + action)
+
+
+def test_input_hash_follows_what_the_recorder_gets(tmp_path):
+    def hash_of(text):
+        [scenario] = load_text(tmp_path, text)
+        return input_hash(scenario)
+
+    original = hash_of(BASE)
+    assert hash_of(BASE.replace("Minimal", "Another title")) == original
+    assert hash_of(BASE + '    cost: "20"\n') == original  # the default, spelled out
+    assert hash_of(BASE.replace('    qty: "10"', '    qty: "11"')) != original
+    assert hash_of(BASE.replace('price: "20"', 'price: "21"')) != original
 
 
 def test_empty_directory_is_an_error(tmp_path):

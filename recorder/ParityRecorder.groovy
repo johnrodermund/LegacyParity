@@ -127,23 +127,22 @@ class ParityRecorder implements JupiterTestHelper {
                 invoiceItemSeqId: items[position - 1].invoiceItemSeqId, amount: new BigDecimal(args.price)]) != null
     }
 
-    /** The service's result, or null if it returned an error or threw. */
+    /**
+     * The service's result, or null if it returned an error: a business refusal. OFBiz returns its own refusals as
+     * errors, so an exception is technical (a script error, a lost transaction) and stops the recording.
+     */
     Map runService(String name, Map context) {
         long start = System.nanoTime()
-        Map result = null
-        String refusal = null
+        Map result
         try {
             result = dispatcher.runSync(name, context + [userLogin: systemUser], TIMEOUT_SECONDS, false)
-            if (ServiceUtil.isError(result) || ServiceUtil.isFailure(result)) {
-                refusal = ServiceUtil.getErrorMessage(result)
-            }
         } catch (Exception e) {
-            refusal = e.message ?: e.class.name
+            throw new IllegalStateException("${name} threw, not recorded: ${e.message}" as String, e)
         }
-        if (refusal == null) {
+        if (!ServiceUtil.isError(result) && !ServiceUtil.isFailure(result)) {
             return result
         }
-        logWarning("${name} refused: ${refusal}" as String)
+        logWarning("${name} refused: ${ServiceUtil.getErrorMessage(result)}" as String)
         // A nested call may still have the default timeout, and a slow machine isn't a business refusal.
         long seconds = (System.nanoTime() - start).intdiv(1_000_000_000L)
         if (seconds >= SLOWEST_REFUSAL_SECONDS) {
@@ -242,6 +241,12 @@ class ParityRecorder implements JupiterTestHelper {
             glAccountTypeDefault: rowsOf('GlAccountTypeDefault', [organizationPartyId: COMPANY]).collect {
                 fields(it, ['glAccountTypeId', 'glAccountId'])
             }.sort { it.glAccountTypeId },
+            invoiceItemType: rowsOf('InvoiceItemType', [:]).findAll { it.defaultGlAccountId }.collect {
+                fields(it, ['invoiceItemTypeId', 'defaultGlAccountId'])
+            }.sort { it.invoiceItemTypeId },
+            invoiceItemTypeGlAccount: rowsOf('InvoiceItemTypeGlAccount', [organizationPartyId: COMPANY]).collect {
+                fields(it, ['invoiceItemTypeId', 'glAccountId'])
+            }.sort { it.invoiceItemTypeId },
             partyAcctgPreference: rowsOf('PartyAcctgPreference', [partyId: COMPANY]).collect { GenericValue row ->
                 fields(row, (row.modelEntity.allFieldNames - stamps))
             },

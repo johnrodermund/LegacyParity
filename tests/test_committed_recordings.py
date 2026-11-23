@@ -1,8 +1,9 @@
+import json
 from decimal import Decimal
 from pathlib import Path
 
 from legacy_parity.recordings import load
-from legacy_parity.scenarios import load_scenarios
+from legacy_parity.scenarios import input_hash, load_scenarios
 
 ROOT = Path(__file__).parent.parent
 RECORDINGS = ROOT / "recordings"
@@ -13,6 +14,11 @@ def test_committed_set_matches_scenarios():
     assert set(load(RECORDINGS)) == {x.id for x in s if not x.holdout}
     assert {p.stem for p in (RECORDINGS / "holdout").glob("*.sealed")} == {x.id for x in s if x.holdout}
     assert not (RECORDINGS / "HOLDOUT_OPENED").exists()
+
+
+def test_recordings_were_made_from_these_scenarios():
+    inputs = json.loads((RECORDINGS / "inputs.json").read_text(encoding="utf-8"))
+    assert inputs == {s.id: input_hash(s) for s in load_scenarios(ROOT / "scenarios")}
 
 
 def test_every_recorded_transaction_balances():

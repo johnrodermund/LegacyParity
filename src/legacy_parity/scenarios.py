@@ -4,6 +4,7 @@ Every problem is a ScenarioError naming the file and the field, so a typo stops
 the run before Docker starts instead of being recorded as an OFBiz result.
 """
 
+import hashlib
 import json
 import re
 from collections.abc import Callable
@@ -14,10 +15,30 @@ import yaml
 
 DECIMAL = re.compile(r"[0-9]+(\.[0-9]+)?")
 POSITION = re.compile(r"[1-9][0-9]*")
+SEQ = re.compile(r"[0-9]{5}")
+# A misspelled product or status would reach OFBiz and be recorded as a refusal.
+PRODUCTS = ("GZ-1000", "GZ-2644")
+STATUSES = tuple(
+    f"INVOICE_{s}"
+    for s in ("IN_PROCESS", "RECEIVED", "SENT", "APPROVED", "READY", "PAID", "WRITEOFF", "CANCELLED")
+)
 
 
 class ScenarioError(ValueError):
     pass
+
+
+class _Loader(yaml.SafeLoader):
+    """Refuses a repeated key. YAML lets the last one win, and a second `holdout` could open a sealed scenario."""
+
+    def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict:
+        seen = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=True)
+            if key in seen:
+                raise ScenarioError(f"field {key} is given twice")
+            seen.add(key)
+        return super().construct_mapping(node, deep)
 
 
 @dataclass(frozen=True)
@@ -49,7 +70,7 @@ def load_scenarios(directory: Path) -> list[Scenario]:
     scenarios: dict[str, Scenario] = {}
     for path in sorted(directory.glob("*.yaml")):
         try:
-            scenario = _scenario(yaml.safe_load(path.read_text(encoding="utf-8")))
+            scenario = _scenario(yaml.load(path.read_text(encoding="utf-8"), _Loader))
             if path.name.split("-")[0] != scenario.id:
                 raise ScenarioError(f"id {scenario.id} doesn't match the file name")
             if scenario.id in scenarios:
@@ -67,17 +88,20 @@ def load_scenarios(directory: Path) -> list[Scenario]:
 def to_recorder_json(scenarios: list[Scenario], reverse: bool) -> str:
     """Export for the Groovy recorder. `reverse` turns the scenario order, not the actions."""
     ordered = scenarios[::-1] if reverse else scenarios
-    return json.dumps(
-        [
-            {
-                "id": s.id,
-                "lines": [asdict(line) for line in s.lines],
-                "actions": [asdict(action) for action in s.actions],
-            }
-            for s in ordered
-        ],
-        indent=2,
-    )
+    return json.dumps([_exported(s) for s in ordered], indent=2)
+
+
+def input_hash(scenario: Scenario) -> str:
+    """Changes when the recorder would get something else, so a stale recording can be found without reading it."""
+    return hashlib.sha256(json.dumps(_exported(scenario), sort_keys=True).encode()).hexdigest()
+
+
+def _exported(s: Scenario) -> dict:
+    return {
+        "id": s.id,
+        "lines": [asdict(line) for line in s.lines],
+        "actions": [asdict(action) for action in s.actions],
+    }
 
 
 def _scenario(data: object) -> Scenario:
@@ -103,8 +127,8 @@ def _scenario(data: object) -> Scenario:
 def _line(data: object, where: str) -> Line:
     data = _fields(data, where, required=("seq", "product", "qty", "price"))
     return Line(
-        seq=_text(data["seq"], f"{where}: seq"),
-        product=_text(data["product"], f"{where}: product"),
+        seq=_seq(data["seq"], f"{where}: seq"),
+        product=_one_of(PRODUCTS)(data["product"], f"{where}: product"),
         qty=_decimal(data["qty"], f"{where}: qty"),
         price=_decimal(data["price"], f"{where}: price"),
     )
@@ -125,6 +149,23 @@ def _decimal(value: object, where: str) -> str:
     return text
 
 
+def _seq(value: object, where: str) -> str:
+    text = _text(value, where)
+    if not SEQ.fullmatch(text):
+        raise ScenarioError(f"{where} must be five digits, got {text!r}")
+    return text
+
+
+def _one_of(allowed: tuple[str, ...]) -> Callable[[object, str], str]:
+    def check(value: object, where: str) -> str:
+        text = _text(value, where)
+        if text not in allowed:
+            raise ScenarioError(f"{where} {text!r} isn't one of {', '.join(allowed)}")
+        return text
+
+    return check
+
+
 def _position(value: object, where: str) -> str:
     text = _text(value, where)
     if not POSITION.fullmatch(text):
@@ -140,7 +181,7 @@ ACTIONS: dict[str, tuple[Args, Args]] = {
     "create_shipment": ({}, {}),
     "receive": ({"line": _text, "qty": _decimal}, {"cost": _decimal}),
     "edit_invoice_item": ({"invoice": _position, "item": _position, "price": _decimal}, {}),
-    "set_invoice_status": ({"invoice": _position, "status": _text}, {}),
+    "set_invoice_status": ({"invoice": _position, "status": _one_of(STATUSES)}, {}),
 }
 
 

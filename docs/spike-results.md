@@ -61,7 +61,14 @@ Date: 2026-11-22. `uv run python -m legacy_parity.record` ran 20 scenarios in th
 - 3 x 33.333 (16) posts 100.00, although the ledger setting is 4 decimals. The order total is 100.00 too. The stored entry has 2 decimals: `AcctgTransEntry.amount` is a `currency-amount`, `NUMERIC(18,2)` on H2 (`accounting-entitymodel.xml` line 1886, `fieldtypeh2.xml` line 33).
 - A lower receipt cost (10) posts the variance as a debit to 214000, the mirror of 09.
 
-**A trap, now guarded.** The first run recorded `approve_order` as refused. OFBiz's transactions time out after 60 seconds (`GeronimoTransactionFactory.java` line 43), and the first approval of a cold start took longer on a busy machine, so it was rolled back. The recorder now gives its own calls 30 minutes, and aborts if a refusal took 50 seconds or more, so a slow machine isn't recorded as a refusal.
+**Traps, now guarded.** The first run recorded `approve_order` as refused. OFBiz's transactions time out after 60 seconds (`GeronimoTransactionFactory.java` line 43), and the first approval of a cold start took longer on a busy machine, so it was rolled back. The recorder now gives its own calls 30 minutes, and stops in two cases:
+
+- A refusal that took 50 seconds or more, so a slow machine isn't recorded as a refusal.
+- A service that throws. OFBiz returns its business refusals as errors and rethrows the rest (`framework/service/src/main/java/org/apache/ofbiz/service/engine/GroovyEngine.java`, lines 122 to 136), so an exception is technical.
+
+After that second rule was added, all 20 scenarios were recorded again, three passes: 20 stable, nothing thrown, and every result file byte-identical to the first recording, holdout included (compared by hash). A run in between was stopped in its third pass because the laptop had gone to sleep, and wrote nothing.
+
+`recordings/inputs.json` holds a hash of each scenario's inputs, and a test fails if a scenario file changes without a new recording. `recordings/reference.json` also holds the invoice item account mapping, since OFBiz clears that type on the ledger entry: the debit to 214000 at invoice comes from `PINV_FPROD_ITEM`.
 
 ## Not verified
 

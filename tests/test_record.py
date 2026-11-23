@@ -102,6 +102,10 @@ def run(tmp_path):
     return run
 
 
+def raw_folders(tmp_path):
+    return [p for p in (tmp_path / "build").iterdir() if p.is_dir()]
+
+
 def test_pass_order_is_forward_reverse_forward(run):
     fake = FakeDocker()
     assert run("--no-write", runner=fake) == 0
@@ -198,14 +202,14 @@ def test_no_write_writes_nothing(tmp_path, run):
 def test_raw_results_are_deleted_even_when_a_run_fails(tmp_path, run):
     for fake in (FakeDocker(), FakeDropping("07"), FakeDocker(run_exit=1)):
         run("--no-write", runner=fake)
-        assert list((tmp_path / "build").iterdir()) == []
+        assert raw_folders(tmp_path) == []
 
 
 def test_raw_results_are_deleted_when_checking_fails(tmp_path, run):
     fake = FakeDocker()
     fake.raw = lambda scenarios: json.dumps(fake_events({"id": "99", "actions": [{"do": "receive"}]})[0]) + "\n"
     assert run("--no-write", runner=fake) == 1
-    assert list((tmp_path / "build").iterdir()) == []
+    assert raw_folders(tmp_path) == []
 
 
 def test_only_records_those_and_keeps_the_raw_results(tmp_path, run, capsys):
@@ -283,3 +287,27 @@ def test_raw_results_that_cannot_be_deleted_are_reported(tmp_path, run, capsys, 
     assert run("--no-write", runner=FakeDocker()) == 1
     out = capsys.readouterr().out
     assert "20 stable" in out and "delete it by hand" in out
+
+
+def test_git_ignores_raw_results_wherever_the_repository_is_cloned(tmp_path, run):
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    run("--only", "01", "--no-write", runner=FakeDocker())
+    assert list((tmp_path / "build").rglob("raw.jsonl"))
+    out = subprocess.run(["git", "status", "--porcelain", "-uall"], cwd=tmp_path, capture_output=True, text=True, check=True)
+    assert out.stdout == ""
+
+
+def test_raw_results_left_by_a_killed_run_stop_the_next_one(tmp_path, run, capsys):
+    left = tmp_path / "build" / "record-killed" / "pass-1"
+    left.mkdir(parents=True)
+    (left / "raw.jsonl").write_text("ORDER_COMPLETED", encoding="utf-8")
+    fake = FakeDocker()
+    assert run("--no-write", runner=fake) == 1
+    assert fake.commands == []
+    out = capsys.readouterr().out
+    assert "record-killed" in out and "ORDER_COMPLETED" not in out
+
+
+def test_raw_results_kept_by_only_do_not_stop_the_next_run(run):
+    run("--only", "01", "--no-write", runner=FakeDocker())
+    assert run("--no-write", runner=FakeDocker()) == 0

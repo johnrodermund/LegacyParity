@@ -6,7 +6,7 @@ import json
 import pytest
 
 from legacy_parity.recordings import HoldoutSealed, RecordingError, check, load, write
-from legacy_parity.scenarios import Action, Line, Scenario
+from legacy_parity.scenarios import Action, Line, Scenario, input_hash
 
 HEADER = {"ofbizCommit": "ed7d8095", "date": "2026-11-22"}
 
@@ -148,3 +148,9 @@ def test_scenario_no_longer_stable_loses_its_old_file(tmp_path):
     write(tmp_path, [S1, S2, S3], check([S1, S2, S3], [P + P2, P_OTHER_AMOUNT + P2, P + P2]), HEADER)
     assert load(tmp_path).keys() == {"02"}
     assert list((tmp_path / "holdout").iterdir()) == []
+
+
+def test_inputs_of_open_and_sealed_scenarios_can_be_checked_without_opening(tmp_path):
+    write(tmp_path, [S1, S2, S3], check([S1, S2, S3], [P + P3] * 3), HEADER)
+    inputs = json.loads((tmp_path / "inputs.json").read_text(encoding="utf-8"))
+    assert inputs == {"01": input_hash(S1), "03": input_hash(S3)}

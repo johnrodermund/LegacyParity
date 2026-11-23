@@ -44,9 +44,16 @@ def main(argv: list[str] | None = None, runner: Runner = run_command) -> int:
         return 2
 
     args.build_dir.mkdir(parents=True, exist_ok=True)
+    # The folder holds raw results, holdout ones included, so it ignores itself wherever the repository is cloned.
+    (args.build_dir / ".gitignore").write_text("*\n", encoding="utf-8", newline="\n")
+    if left := sorted(args.build_dir.glob("record-*")):
+        print("an earlier run was killed, or is still running, and left holdout results. If none is running, delete:")
+        for path in left:
+            print(path)
+        return 1
     if not _image_ready(args.build_dir, runner):
         return 1
-    work = Path(tempfile.mkdtemp(prefix="record-", dir=args.build_dir))
+    work = Path(tempfile.mkdtemp(prefix="only-" if args.only else "record-", dir=args.build_dir))
     try:
         code = _record(scenarios, args, work, runner)
     except RecordingError as e:

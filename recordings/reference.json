@@ -103,6 +103,549 @@
       "glAccountTypeId": "WIP_INVENTORY"
     }
   ],
+  "invoiceItemType": [
+    {
+      "defaultGlAccountId": "601400",
+      "invoiceItemTypeId": "COMM_INV_ADJ"
+    },
+    {
+      "defaultGlAccountId": "601300",
+      "invoiceItemTypeId": "COMM_INV_ITEM"
+    },
+    {
+      "defaultGlAccountId": "423000",
+      "invoiceItemTypeId": "CRT_ADD_FEATURE_ADJ"
+    },
+    {
+      "defaultGlAccountId": "423000",
+      "invoiceItemTypeId": "CRT_DISCOUNT_ADJ"
+    },
+    {
+      "defaultGlAccountId": "421000",
+      "invoiceItemTypeId": "CRT_DPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "421000",
+      "invoiceItemTypeId": "CRT_FDPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "423000",
+      "invoiceItemTypeId": "CRT_FEE_ADJ"
+    },
+    {
+      "defaultGlAccountId": "421000",
+      "invoiceItemTypeId": "CRT_FPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "423000",
+      "invoiceItemTypeId": "CRT_MAN_ADJ"
+    },
+    {
+      "defaultGlAccountId": "423000",
+      "invoiceItemTypeId": "CRT_MISC_ADJ"
+    },
+    {
+      "defaultGlAccountId": "423000",
+      "invoiceItemTypeId": "CRT_MKTG_PKG_ADJ"
+    },
+    {
+      "defaultGlAccountId": "421000",
+      "invoiceItemTypeId": "CRT_PROD_FEATR_ITEM"
+    },
+    {
+      "defaultGlAccountId": "421000",
+      "invoiceItemTypeId": "CRT_PROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "422000",
+      "invoiceItemTypeId": "CRT_PROMOTION_ADJ"
+    },
+    {
+      "defaultGlAccountId": "423000",
+      "invoiceItemTypeId": "CRT_REPLACE_ADJ"
+    },
+    {
+      "defaultGlAccountId": "421000",
+      "invoiceItemTypeId": "CRT_RPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "423000",
+      "invoiceItemTypeId": "CRT_SHIPPING_ADJ"
+    },
+    {
+      "defaultGlAccountId": "421000",
+      "invoiceItemTypeId": "CRT_SPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "423000",
+      "invoiceItemTypeId": "CRT_SURCHARGE_ADJ"
+    },
+    {
+      "defaultGlAccountId": "424000",
+      "invoiceItemTypeId": "CRT_TE_ITEM"
+    },
+    {
+      "defaultGlAccountId": "423000",
+      "invoiceItemTypeId": "CRT_WARRANTY_ADJ"
+    },
+    {
+      "defaultGlAccountId": "424000",
+      "invoiceItemTypeId": "CRT_WE_ITEM"
+    },
+    {
+      "defaultGlAccountId": "804000",
+      "invoiceItemTypeId": "FEE"
+    },
+    {
+      "defaultGlAccountId": "410000",
+      "invoiceItemTypeId": "INVOICE_ADJ"
+    },
+    {
+      "defaultGlAccountId": "410000",
+      "invoiceItemTypeId": "INVOICE_ITM_ADJ"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "INV_ADD_FEATURE"
+    },
+    {
+      "defaultGlAccountId": "410000",
+      "invoiceItemTypeId": "INV_DISCOUNT_ADJ"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "INV_DPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "INV_FDPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "INV_FPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "810000",
+      "invoiceItemTypeId": "INV_INTRST_CHRG"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "INV_MISC_CHARGE"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "INV_PROD_FEATR_ITEM"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "INV_PROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "410000",
+      "invoiceItemTypeId": "INV_PROMOTION_ADJ"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "INV_SHIPPING_CHARGES"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "INV_SPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "INV_SURCHARGE_ADJ"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "INV_TE_ITEM"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "INV_WARRANTY_ADJ"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "INV_WE_ITEM"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "ITM_ADD_FEATURE"
+    },
+    {
+      "defaultGlAccountId": "410000",
+      "invoiceItemTypeId": "ITM_DISCOUNT_ADJ"
+    },
+    {
+      "defaultGlAccountId": "804000",
+      "invoiceItemTypeId": "ITM_FEE"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "ITM_MISC_CHARGE"
+    },
+    {
+      "defaultGlAccountId": "410000",
+      "invoiceItemTypeId": "ITM_PROMOTION_ADJ"
+    },
+    {
+      "defaultGlAccountId": "410000",
+      "invoiceItemTypeId": "ITM_REPLACE_ADJ"
+    },
+    {
+      "defaultGlAccountId": "224100",
+      "invoiceItemTypeId": "ITM_SALES_TAX"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "ITM_SHIPPING_CHARGES"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "ITM_SURCHARGE_ADJ"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "ITM_WARRANTY_ADJ"
+    },
+    {
+      "defaultGlAccountId": "601100",
+      "invoiceItemTypeId": "PAYROL_ADV_PAY"
+    },
+    {
+      "defaultGlAccountId": "601000",
+      "invoiceItemTypeId": "PAYROL_BONUS"
+    },
+    {
+      "defaultGlAccountId": "601300",
+      "invoiceItemTypeId": "PAYROL_COMMISSION"
+    },
+    {
+      "defaultGlAccountId": "605000",
+      "invoiceItemTypeId": "PAYROL_DD_125COMPY"
+    },
+    {
+      "defaultGlAccountId": "605000",
+      "invoiceItemTypeId": "PAYROL_DD_125HSA"
+    },
+    {
+      "defaultGlAccountId": "605000",
+      "invoiceItemTypeId": "PAYROL_DD_125PPO"
+    },
+    {
+      "defaultGlAccountId": "605000",
+      "invoiceItemTypeId": "PAYROL_DD_401K"
+    },
+    {
+      "defaultGlAccountId": "605000",
+      "invoiceItemTypeId": "PAYROL_DD_CHAR_DONAT"
+    },
+    {
+      "defaultGlAccountId": "605000",
+      "invoiceItemTypeId": "PAYROL_DD_CHILD_SUPP"
+    },
+    {
+      "defaultGlAccountId": "605000",
+      "invoiceItemTypeId": "PAYROL_DD_FROM_GROSS"
+    },
+    {
+      "defaultGlAccountId": "605000",
+      "invoiceItemTypeId": "PAYROL_DD_MISC"
+    },
+    {
+      "defaultGlAccountId": "605000",
+      "invoiceItemTypeId": "PAYROL_DD_REPAY"
+    },
+    {
+      "defaultGlAccountId": "605000",
+      "invoiceItemTypeId": "PAYROL_DD_ROTH_401K"
+    },
+    {
+      "defaultGlAccountId": "605000",
+      "invoiceItemTypeId": "PAYROL_DD_SAL_TIMOFF"
+    },
+    {
+      "defaultGlAccountId": "605000",
+      "invoiceItemTypeId": "PAYROL_DD_SIMP_IRA"
+    },
+    {
+      "defaultGlAccountId": "605000",
+      "invoiceItemTypeId": "PAYROL_DD_UNION"
+    },
+    {
+      "defaultGlAccountId": "605000",
+      "invoiceItemTypeId": "PAYROL_DD_WAG_GARN"
+    },
+    {
+      "defaultGlAccountId": "601100",
+      "invoiceItemTypeId": "PAYROL_HRLY_RATE"
+    },
+    {
+      "defaultGlAccountId": "603100",
+      "invoiceItemTypeId": "PAYROL_HRLY_RATE_SIC"
+    },
+    {
+      "defaultGlAccountId": "601000",
+      "invoiceItemTypeId": "PAYROL_MIL_REIMB"
+    },
+    {
+      "defaultGlAccountId": "601000",
+      "invoiceItemTypeId": "PAYROL_OFF_EXP_REIMB"
+    },
+    {
+      "defaultGlAccountId": "601100",
+      "invoiceItemTypeId": "PAYROL_PAYPER_OVRPAY"
+    },
+    {
+      "defaultGlAccountId": "601100",
+      "invoiceItemTypeId": "PAYROL_PAYPER_PAY"
+    },
+    {
+      "defaultGlAccountId": "601100",
+      "invoiceItemTypeId": "PAYROL_SALARY"
+    },
+    {
+      "defaultGlAccountId": "603100",
+      "invoiceItemTypeId": "PAYROL_SALARY_SICK"
+    },
+    {
+      "defaultGlAccountId": "602100",
+      "invoiceItemTypeId": "PAYROL_SALARY_VAC"
+    },
+    {
+      "defaultGlAccountId": "604000",
+      "invoiceItemTypeId": "PAYROL_SOC_SEC_EMPL"
+    },
+    {
+      "defaultGlAccountId": "604000",
+      "invoiceItemTypeId": "PAYROL_TAXES"
+    },
+    {
+      "defaultGlAccountId": "604000",
+      "invoiceItemTypeId": "PAYROL_TAX_FEDERAL"
+    },
+    {
+      "defaultGlAccountId": "604000",
+      "invoiceItemTypeId": "PAYROL_TAX_MD_WITHOL"
+    },
+    {
+      "defaultGlAccountId": "604000",
+      "invoiceItemTypeId": "PAYROL_TAX_MED_EMPL"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PINVOICE_ADJ"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PINVOICE_ITM_ADJ"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PINV_ADD_FEATURE"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PINV_DISCOUNT_ADJ"
+    },
+    {
+      "defaultGlAccountId": "500000",
+      "invoiceItemTypeId": "PINV_DPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "214000",
+      "invoiceItemTypeId": "PINV_FDPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "214000",
+      "invoiceItemTypeId": "PINV_FPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "650000",
+      "invoiceItemTypeId": "PINV_FXASTPRD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "650000",
+      "invoiceItemTypeId": "PINV_INVPRD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PINV_MISC_CHARGE"
+    },
+    {
+      "defaultGlAccountId": "214000",
+      "invoiceItemTypeId": "PINV_PROD_FEATR_ITEM"
+    },
+    {
+      "defaultGlAccountId": "214000",
+      "invoiceItemTypeId": "PINV_PROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PINV_PROMOTION_ADJ"
+    },
+    {
+      "defaultGlAccountId": "214000",
+      "invoiceItemTypeId": "PINV_RPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PINV_SALES_TAX"
+    },
+    {
+      "defaultGlAccountId": "510000",
+      "invoiceItemTypeId": "PINV_SHIP_CHARGES"
+    },
+    {
+      "defaultGlAccountId": "500000",
+      "invoiceItemTypeId": "PINV_SPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "650000",
+      "invoiceItemTypeId": "PINV_SUPLPRD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PINV_SURCHARGE_ADJ"
+    },
+    {
+      "defaultGlAccountId": "140000",
+      "invoiceItemTypeId": "PINV_TE_ITEM"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PINV_WARRANTY_ADJ"
+    },
+    {
+      "defaultGlAccountId": "140000",
+      "invoiceItemTypeId": "PINV_WE_ITEM"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PITM_ADD_FEATURE"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PITM_DISCOUNT_ADJ"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PITM_FEE"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PITM_MISC_CHARGE"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PITM_PROMOTION_ADJ"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PITM_REPLACE_ADJ"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PITM_SALES_TAX"
+    },
+    {
+      "defaultGlAccountId": "510000",
+      "invoiceItemTypeId": "PITM_SHIP_CHARGES"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PITM_SURCHARGE_ADJ"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "PITM_WARRANTY_ADJ"
+    },
+    {
+      "defaultGlAccountId": "516100",
+      "invoiceItemTypeId": "P_FEE"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "SRT_ADD_FEATURE_ADJ"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "SRT_DISCOUNT_ADJ"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "SRT_DPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "SRT_FDPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "SRT_FEE_ADJ"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "SRT_FPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "SRT_MAN_ADJ"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "SRT_MISC_ADJ"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "SRT_MKTG_PKG_ADJ"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "SRT_PROD_FEATR_ITEM"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "SRT_PROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "410000",
+      "invoiceItemTypeId": "SRT_PROMOTION_ADJ"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "SRT_REPLACE_ADJ"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "SRT_RPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "SRT_SHIPPING_ADJ"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "SRT_SPROD_ITEM"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "SRT_SURCHARGE_ADJ"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "SRT_TE_ITEM"
+    },
+    {
+      "defaultGlAccountId": "409000",
+      "invoiceItemTypeId": "SRT_WARRANTY_ADJ"
+    },
+    {
+      "defaultGlAccountId": "401000",
+      "invoiceItemTypeId": "SRT_WE_ITEM"
+    }
+  ],
+  "invoiceItemTypeGlAccount": [],
   "partyAcctgPreference": [
     {
       "baseCurrencyUomId": "USD",
