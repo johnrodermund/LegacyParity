@@ -1,6 +1,6 @@
 # LegacyParity: context
 
-Status: 2026-11-23. Plans 1 (recordings) and 2 (core and parity harness) done. The core matches OFBiz on 15 of 15 open scenarios and 5 of 5 holdout scenarios on the first opening (`parity-results.md`, tag `core-frozen`). Plan 3 (safety layer and API) is done on branch `feat/api`, in the separate `app/` project so the frozen core and its hash stay untouched; `docs/intended-differences.md` lists every API difference by rule. Plan 4 (agent, evals, CI, README) is written in `docs/superpowers/plans/2026-11-23-plan-4-agent-and-evals.md`, on branch `feat/agent`.
+Status: 2026-11-23. Plans 1 (recordings) and 2 (core and parity harness) done. The core matches OFBiz on 15 of 15 open scenarios and 5 of 5 holdout scenarios on the first opening (`parity-results.md`, tag `core-frozen`). Plan 3 (safety layer and API) is done on branch `feat/api`, in the separate `app/` project so the frozen core and its hash stay untouched; `docs/intended-differences.md` lists every API difference by rule. Plan 4 (agent, evals, CI, README) is done on branch `feat/agent`: 16 Haiku 5.5 runs recorded, safety off 7 of 8 correct with 1 unsafe effect, safety on 8 of 8 with none (`docs/agent-results.md`). The README leads with the three numbers.
 
 ## Goal
 
