@@ -7,3 +7,4 @@ COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --frozen --no-install-project
 COPY . .
 RUN uv sync --frozen
+RUN uv sync --frozen --project app
