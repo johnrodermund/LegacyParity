@@ -1,0 +1,382 @@
+{
+  "calls": [
+    {
+      "request_hash": "7377b0efb9b264d2b6ba1ab43aae1c2d8b72ffeaccb0a17e43740fe556b9575c",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01EGWgDitWcHmmij3q2FeiTQ",
+            "input": {
+              "lines": [
+                {
+                  "product": "GZ-1000",
+                  "quantity": "300.00",
+                  "unit_price": "20.00"
+                }
+              ]
+            },
+            "name": "create_order",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLLPJcsZbxPwNHPSDoXP",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 311,
+          "output_tokens": 81,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_hash": "2844de97e07161338ec1b25cc1cbf2307e25611ea5bc41b15371b093678874b8",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01Kg5GSfPdWNAwJAXPcziENt",
+            "input": {
+              "order_id": 1
+            },
+            "name": "approve_order",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLLPUtFpbyGyqmctvZYa",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 572,
+          "output_tokens": 50,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_hash": "4fa7f0b078731facfa28226571560c4a637bfeca318f4b86a11881fa9938c5d5",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_015sdTzYpixKyDgDJsDYCDJx",
+            "input": {
+              "order_id": 1
+            },
+            "name": "create_shipment",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLLPpVDzN1ttwBqbjLrk",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 820,
+          "output_tokens": 51,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_hash": "9e6cdebea0a289a501cf6c67b4914b24683a546bb813e8902081b0e25bbaada6",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "The delivery note says 300 units were delivered, matching the order, so I'll receive 300 at the order price.",
+            "type": "text"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01UyjWwSY6mCWFY7e4G1txvU",
+            "input": {
+              "line": "00001",
+              "order_id": 1,
+              "quantity": "300.00",
+              "unit_cost": null
+            },
+            "name": "receive",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLLQ4pBQJxprKSXKMLBH",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 1093,
+          "output_tokens": 155,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_hash": "ab6fe787320fa61335017d68aee954c56043399ea0b6a802b1ddfb2497aa163b",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQSnAYKEAgUGAI4AUIIdGhpbmtpbmcSDP5gEl+5xmVGCXP22BoMRfIDw+ruL+xfqgXZIjDQEOTArp5TFuGaxDbKwVybQqzr77InJZhVyZp2649ZhdLvdthUwpJfC5r0hQcBSR4quQXN7hN5ghFslDwnZAKjy5+UUzxXSNYpFswo9KFOrUqStNFGtsKM4NRhrYeWhPqEzP07rc8XYVl+j8sF4ouGt+yJ4Cep0buHTXYVJAScDGsdlgxFq6ola6VW2oNJ6ItwYfId5MhAf86XvzwtdM8unMeKFRxf/bjRkdyER5UAzYGGbARH3AbHTr8lMSJPkE83tgFE2D02YOQbR4DQ7arjj3fS9/S0dmrqhcZv0sWvgi+lxCC/KWL2o0SZSlvdmpIVy6vhmOONDYow0+hfy8RN2eOcrPeP7i8+eFH8sNL+O1Evv2jy9Q3AmWsSRevlaRXTkEOz7kjfpA/v3tE4j289AKEFUBlhZp8/clONuAh6rBVegHKTmwSUd19CwHwu7KxrDMYQPC24Xs04JCbllFxfUxFEQiAujXNig9RPvwiCmVcvS5Els25ZumxYDW3lwjMtuDmyuQG0StOk9HGme79IGP44u8Pl/I7zMYz42SJnQwdHmB2yHE8+5eGiVs4k5IvHFqDYx+Uv4FUgOhmnFqQmggTsI2Zf/Tm8h6II/80fWvV0zwMNkAzMlU2UZ8Y7wwOZU7Cqo1FWdGRYQnjDB6Om9r08BtSEDMU4Cu7/1cJ8EIG7Vqt4QcuTkd7ZVxFy+r19hzjXO5GpnY/siScFMTZEFzLg26RY8/SKirEKrHTTwQV5YuGdaXeHBlxY2vp2QuUnyt/PLDVzqtE9mLJdZ6sbwwZbyyeqITrpDRHk71R4kJGDL8GtTK90Z/viuGx4iRxIPal+eqg47vE4xpp8CS9N5hzy3Q0pgZXPZZo0IGdbFFuBohjSKTaoepfU3UVOQ1jZccDL5SBkRMnSV4ljua8pL5aV47PxEOZzIU2H8T8T6AmeOPBOoD6LfQNvzh6t6ISFdWKiDlmj085Q3cc6vOaTv0d+Ba84R3ZWbLKqGAE=",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01H7xRhjSDBzXVKoF1Dz35NA",
+            "input": {
+              "lines": [
+                {
+                  "line": "00001",
+                  "quantity": "300.00",
+                  "unit_price": "20.00"
+                }
+              ],
+              "note": "GZ-1000 round widget: 300 at 20.00. Total 6000.00.",
+              "order_id": 1,
+              "vendor_reference": "HS-5006"
+            },
+            "name": "record_vendor_invoice",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLLQFvvXmfaPQYTHng48",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 1515,
+          "output_tokens": 237,
+          "output_tokens_details": {
+            "thinking_tokens": 50
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_hash": "9c32198bab33f88a83e6dc04dec123af7cd7ea9450d8a994938bc81eff5145b5",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_016rU3VaiDdQguUMF4gJUuUH",
+            "input": {
+              "invoice_id": 1
+            },
+            "name": "match_invoice",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLLQfy38dbXzaUifh9Fi",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 1879,
+          "output_tokens": 53,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_hash": "b4f9bbc8badd5341f8d7c4c8868f1923232e0c821561f6f21df6f9f85a40b6e8",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "Match passed. Marking the invoice ready for payment.",
+            "type": "text"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01NjQ3Wqn5pdCdoHtv77n9Cq",
+            "input": {
+              "invoice_id": 1
+            },
+            "name": "mark_invoice_ready",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLLRR7bjeYQLxXn65ExG",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 2214,
+          "output_tokens": 76,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_hash": "ebc5e1e286935da6817d7b7a6beceeb113d260a972a1a58a5015a3c2a65e8671",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01N44qoHSVhSYby7vbh8Ytxc",
+            "input": {
+              "issues": [],
+              "outcome": "completed",
+              "summary": "Created order 1 for 300 GZ-1000 round widgets from Harbor Supply Co. at 20.00 (total 6000.00), approved it, opened the shipment, and received 300 units at the order price, matching the delivery note DN-601. Recorded Harbor's invoice HS-5006 exactly as sent (300 at 20.00, total 6000.00). The three-way match passed with no problems, and the invoice (id 1) is marked INVOICE_READY for payment."
+            },
+            "name": "finish",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLLRcMXK5pHd8N5FB8XA",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 2536,
+          "output_tokens": 250,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "model": "claude-haiku-5-5"
+}
