@@ -1,9 +1,7 @@
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
-from sqlalchemy import create_engine, text
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
 
 ROOT = Path(__file__).parents[1]
@@ -12,21 +10,13 @@ ROOT = Path(__file__).parents[1]
 @pytest.fixture(scope="session")
 def engine():
     """A database schema of its own for this run, dropped afterwards."""
-    from legacy_parity.core.models import Base, database_url
+    from legacy_parity.parity.database import NoDatabase, temporary_schema
 
-    url = database_url()
-    schema = f"test_{uuid4().hex[:12]}"
-    engine = create_engine(url, connect_args={"options": f"-csearch_path={schema}", "connect_timeout": 5})
     try:
-        with engine.begin() as connection:
-            connection.execute(text(f"CREATE SCHEMA {schema}"))
-    except DBAPIError as e:
-        pytest.fail(f"no database at DATABASE_URL ({url}): run `docker compose up -d --wait db`\n{e.orig}", pytrace=False)
-    Base.metadata.create_all(engine)
-    yield engine
-    with engine.begin() as connection:
-        connection.execute(text(f"DROP SCHEMA {schema} CASCADE"))
-    engine.dispose()
+        with temporary_schema() as engine:
+            yield engine
+    except NoDatabase as e:
+        pytest.fail(str(e), pytrace=False)
 
 
 @pytest.fixture

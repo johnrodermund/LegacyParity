@@ -18,6 +18,7 @@ packages = ["src/legacy_parity"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["git: needs git and a checkout"]
 
 [dependency-groups]
 dev = [

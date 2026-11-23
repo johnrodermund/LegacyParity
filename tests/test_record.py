@@ -242,6 +242,7 @@ def test_shell_and_groovy_are_lf():
         assert b"\r\n" not in (ROOT / p).read_bytes()
 
 
+@pytest.mark.git
 def test_checkout_keeps_shell_and_groovy_lf():
     if not shutil.which("git"):
         pytest.skip("no git")
@@ -289,6 +290,7 @@ def test_raw_results_that_cannot_be_deleted_are_reported(tmp_path, run, capsys, 
     assert "20 stable" in out and "delete it by hand" in out
 
 
+@pytest.mark.git
 def test_git_ignores_raw_results_wherever_the_repository_is_cloned(tmp_path, run):
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     run("--only", "01", "--no-write", runner=FakeDocker())

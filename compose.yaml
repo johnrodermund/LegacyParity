@@ -11,3 +11,13 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+
+  checks:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://parity:parity@db:5432/parity
+    volumes: ["./out:/app/out"]
+    command: sh -c "uv run --frozen pytest -q -m 'not git' && uv run --frozen python -m legacy_parity.parity"
