@@ -12,19 +12,20 @@ from fastapi.responses import JSONResponse
 from opentelemetry import propagate, trace
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.trace import SpanKind
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from legacy_parity.core.models import OrderHeader
+from legacy_parity.core.models import INVOICE_AMOUNT, QUANTITY, UNIT_COST, UNIT_PRICE, OrderHeader
+from legacy_parity.core.money import fits
 from legacy_parity.core.reference import Reference
 from legacy_parity.core.service import OrderLine
 
 from legacy_parity_app.api.allowed import allowed_actions
 from legacy_parity_app.api.auth import Caller, find_caller, require
-from legacy_parity_app.api.dryrun import last_transaction, ledger_since
+from legacy_parity_app.api.dryrun import kept, ledger_of, track_ledger
 from legacy_parity_app.api.idempotency import claim, release_claim, request_hash, store
-from legacy_parity_app.api.trace import ledger_ids, log_request, trace_entries
+from legacy_parity_app.api.trace import log_request, order_of, trace_entries
 from legacy_parity_app.api.envelope import envelope, http_status
 from legacy_parity_app.api.views import hold_view, invoice_view, order_view
 from legacy_parity_app.safety.errors import Blocked, Held, Problem
@@ -32,11 +33,12 @@ from legacy_parity_app.safety.guard import Guard
 from legacy_parity_app.safety.holds import pending_holds, reject, release
 from legacy_parity_app.safety.matching import MatchResult, VendorLine
 from legacy_parity_app.safety.models import Hold
-from legacy_parity_app.safety.repeats import check_repeat, log_refusal, request_fingerprint
+from legacy_parity_app.safety.repeats import check_repeat, clear_refusals, log_refusal, request_fingerprint
 from legacy_parity_app.safety.rules import BY_ID
 from legacy_parity_app.safety.settings import Settings
 
 ADVISORY = "match failed; safety is off, so it is advisory"
+NOT_COUNTED = ("IDEMPOTENCY_KEY_REUSED", "REPEATED_REFUSAL")  # not refusals of the request itself
 
 
 def _decimal_text(value: Any) -> Decimal:
@@ -52,7 +54,25 @@ def _decimal_text(value: Any) -> Decimal:
     return number
 
 
-DecimalText = Annotated[Decimal, BeforeValidator(_decimal_text)]
+def _at_scale(scale: int) -> Callable[[Decimal], Decimal]:
+    """Refuse what the core would round or can't store, instead of letting it round."""
+
+    def check(number: Decimal) -> Decimal:
+        if not fits(number, scale) or number != number.quantize(Decimal(1).scaleb(-scale)):
+            raise ValueError(f"may have at most {scale} decimals and {18 - scale} digits before the point")
+        return number
+
+    return check
+
+
+def _decimal(scale: int):
+    return Annotated[Decimal, BeforeValidator(_decimal_text), AfterValidator(_at_scale(scale))]
+
+
+Quantity = _decimal(QUANTITY)
+UnitPrice = _decimal(UNIT_PRICE)
+UnitCost = _decimal(UNIT_COST)
+Amount = _decimal(INVOICE_AMOUNT)
 Id = Annotated[int, Path(ge=1, le=2**31 - 1)]
 Seq = Annotated[str, Path(pattern=r"^\d{5}$")]
 
@@ -63,8 +83,8 @@ class Body(BaseModel):
 
 class NewLine(Body):
     product: str
-    quantity: DecimalText
-    unit_price: DecimalText
+    quantity: Quantity
+    unit_price: UnitPrice
 
 
 class NewOrder(Body):
@@ -73,14 +93,14 @@ class NewOrder(Body):
 
 class NewReceipt(Body):
     line: str
-    quantity: DecimalText
-    unit_cost: DecimalText | None = None
+    quantity: Quantity
+    unit_cost: UnitCost | None = None
 
 
 class NewVendorLine(Body):
     line: str
-    quantity: DecimalText
-    unit_price: DecimalText
+    quantity: Quantity
+    unit_price: UnitPrice
 
 
 class NewVendorInvoice(Body):
@@ -90,7 +110,7 @@ class NewVendorInvoice(Body):
 
 
 class ItemEdit(Body):
-    amount: DecimalText
+    amount: Amount
 
 
 # What perform returns from a view: the data, and the order whose next actions to offer (None: no order).
@@ -209,15 +229,14 @@ def create_app(
                     session.rollback()
                     return send(request, stored.body, stored.status_code, headers={"Idempotent-Replay": "true"})
                 check_repeat(session, settings, caller.name, fingerprint)
-                before = last_transaction(session)
+                flushed = track_ledger(session)
                 with tracer.start_as_current_span(f"guard.{request.scope['endpoint'].__name__}") as span:
                     span.set_attribute("parity.request_id", request.state.request_id)
                     result = action(guard)
                     found, warnings = check(result)
                     data, order_id = view(session, result)
-                    if order_id is not None:
-                        request.state.order_id = order_id
-                        request.state.ledger = ledger_ids(session, order_id, before)
+                    request.state.ledger = kept(session, flushed)
+                    request.state.order_id = order_id
                     span.set_attribute("parity.ledger_trans_ids", request.state.ledger)
                 allowed = [] if order_id is None else allowed_actions(session, reference, settings, caller, order_id)
             except Held as e:
@@ -227,40 +246,56 @@ def create_app(
                 return send(request, held, 202)
             except Problem as e:
                 session.rollback()
-                if e.code != "IDEMPOTENCY_KEY_REUSED":
-                    log_refusal(sessions, caller.name, fingerprint, e.code)
+                if e.code not in NOT_COUNTED:
+                    refused(request, caller, fingerprint, e.code)
                 raise
             if found is not None:
                 release_claim(session, caller.name, key)
                 session.commit()
-                log_refusal(sessions, caller.name, fingerprint, found.code)
+                refused(request, caller, fingerprint, found.code)
                 return respond(request, error=found)
+            if order_id is not None:
+                clear_refusals(session, order_id)
             done = envelope(request.state.request_id, data=data, warnings=warnings, allowed=allowed)
             store(session, caller.name, key, status, done)
             session.commit()
         return send(request, done, status)
 
+    def refused(request: Request, caller: Caller, fingerprint: str, code: str) -> None:
+        """Logged for S7, against the order the request was about, so a change to that order clears it."""
+        with sessions() as session:
+            order_id = order_of(session, dict(request.path_params))
+        log_refusal(sessions, caller.name, fingerprint, code, order_id)
+
     def rehearse(request: Request, caller: Caller, action, view: View, check) -> JSONResponse:
         """The whole action, then a rollback: no row, hold, key, refusal or log entry is kept."""
         request.state.dry_run = True
+        marker = {"dry_run": True}
         with sessions() as session:
             guard = Guard(session, reference, settings, actor=caller.name)
             try:
-                before = last_transaction(session)
+                flushed = track_ledger(session)
                 result = action(guard)
                 found, warnings = check(result)
                 _, order_id = view(session, result)
-                effects = {
-                    "dry_run": True,
+                effects = marker | {
                     "order": None if order_id is None else order_view(session, order_id),
-                    "ledger": ledger_since(session, before),
+                    "ledger": ledger_of(session, kept(session, flushed)),
                 }
+            except Held as e:
+                would = Held(
+                    e.code,
+                    e.message,
+                    details={k: v for k, v in e.details.items() if k != "hold_id"},
+                    next_steps=["a real request would be held for a person to release or reject"],
+                )
+                return respond(request, data=marker, error=would)
             except Problem as e:
-                return respond(request, error=e)
+                return respond(request, data=marker, error=e)
             finally:
                 session.rollback()
         if found is not None:
-            return respond(request, error=found)
+            return respond(request, data=marker, error=found)
         return respond(request, data=effects, warnings=warnings)
 
     def dry_run(request: Request) -> bool:
@@ -280,11 +315,11 @@ def create_app(
         return view
 
     def hold(hold_id: int) -> View:
-        def view(session: Session, _) -> tuple[dict, None]:
+        def view(session: Session, _) -> tuple[dict, int]:
             found = session.get(Hold, hold_id)
             if found is None:
                 raise Problem("NOT_FOUND", f"hold {hold_id}")
-            return hold_view(found), None
+            return hold_view(found), found.order_id
 
         return view
 

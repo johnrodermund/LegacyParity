@@ -50,7 +50,9 @@ class Guard:
     def approve_order(self, order_id: int, skip: frozenset[str] = NONE) -> None:
         with self.locked(order_id) as order:
             limit = self.settings.approval_limit
-            if self.rule_on("S5", skip) and order.grand_total >= limit:
+            # Approving an approved order has no effect in the core, so there is nothing to hold.
+            if self.rule_on("S5", skip) and order.grand_total >= limit and order.status_id != "ORDER_APPROVED":
+                self._rehearse(lambda: self.core.approve_order(order_id))
                 hold(
                     self, "S5", order_id, "approve_order", {"order_id": order_id},
                     f"order {order_id} totals {order.grand_total}, at or above the approval limit of {num(limit)}",
@@ -74,11 +76,12 @@ class Guard:
             item = self.order_item(order_id, line)
             if self.rule_on("S1", skip):
                 self._check_over_receipt(item, quantity)
-            if self.rule_on("S2", skip) and unit_cost is not None and unit_cost != item.unit_price:
-                args = {"order_id": order_id, "line": line, "quantity": quantity, "unit_cost": unit_cost}
-                self._hold_price(item, unit_cost, "receive", args)
             cost = item.unit_price if unit_cost is None else unit_cost
             shipment = self.session.scalars(select(Shipment.id).where(Shipment.order_id == order_id)).first()
+            if self.rule_on("S2", skip) and unit_cost is not None and unit_cost != item.unit_price:
+                self._rehearse(lambda: self.core.receive(order_id, line, quantity, cost, shipment))
+                args = {"order_id": order_id, "line": line, "quantity": quantity, "unit_cost": unit_cost}
+                self._hold_price(item, unit_cost, "receive", args)
             return self._core(lambda: self.core.receive(order_id, line, quantity, cost, shipment))
 
     def edit_invoice_item(self, invoice_id: int, seq: str, amount: Decimal, skip: frozenset[str] = NONE) -> None:
@@ -87,6 +90,7 @@ class Guard:
             if self.rule_on("S2", skip) and billing is not None:
                 item = self.order_item(billing.order_id, billing.order_item_seq)
                 if amount != item.unit_price:
+                    self._rehearse(lambda: self.core.edit_invoice_item(invoice_id, seq, amount))
                     args = {"invoice_id": invoice_id, "seq": seq, "amount": amount}
                     self._hold_price(item, amount, "edit_invoice_item", args)
             self._core(lambda: self.core.edit_invoice_item(invoice_id, seq, amount))
@@ -197,6 +201,15 @@ class Guard:
             ShipmentReceipt.order_id == item.order_id, ShipmentReceipt.order_item_seq == item.seq
         )
         return Decimal(self.session.scalar(query))
+
+    def _rehearse(self, action: Callable[[], object]) -> None:
+        """Run the core action and roll it back. What the core refuses is refused now, not held for a person."""
+        savepoint = self.session.begin_nested()
+        try:
+            self._core(action)
+        finally:
+            if savepoint.is_active:
+                savepoint.rollback()
 
     def _core[T](self, action: Callable[[], T]) -> T:
         try:

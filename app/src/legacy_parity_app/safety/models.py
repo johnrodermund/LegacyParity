@@ -66,6 +66,7 @@ class Refusal(Base):
     actor: Mapped[str]
     fingerprint: Mapped[str] = mapped_column(index=True)
     code: Mapped[str]
+    order_id: Mapped[int | None] = mapped_column(index=True)  # a change to this order clears the refusal
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 

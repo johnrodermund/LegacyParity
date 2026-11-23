@@ -1,23 +1,11 @@
 """The request log behind `GET /orders/{id}/trace`, and which ledger transactions a request added."""
 
-from sqlalchemy import or_, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from legacy_parity.core.models import AcctgTrans, Invoice, ShipmentReceipt
+from legacy_parity.core.models import Invoice
 
 from legacy_parity_app.safety.models import Hold, RequestLog
-
-
-def ledger_ids(session: Session, order_id: int, after: int) -> list[int]:
-    """Transactions of this order added after `after`: another order's, committed meanwhile, aren't this request's."""
-    receipts = select(ShipmentReceipt.id).where(ShipmentReceipt.order_id == order_id)
-    invoices = select(Invoice.id).where(Invoice.order_id == order_id)
-    query = (
-        select(AcctgTrans.id)
-        .where(AcctgTrans.id > after, or_(AcctgTrans.receipt_id.in_(receipts), AcctgTrans.invoice_id.in_(invoices)))
-        .order_by(AcctgTrans.id)
-    )
-    return list(session.scalars(query))
 
 
 def _id(text: str) -> int | None:

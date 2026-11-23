@@ -1,9 +1,12 @@
-"""S7: the same refused request a third time is refused before it runs."""
+"""S7: the same refused request a third time is refused before it runs.
+
+Refusals count only while the order stays as it was: once any action on the order succeeds, its refusals are
+cleared, so a request that failed for a reason since put right can run."""
 
 import hashlib
 import json
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from legacy_parity_app.safety.errors import Blocked
@@ -34,7 +37,14 @@ def check_repeat(session: Session, settings: Settings, actor: str, fingerprint: 
         )
 
 
-def log_refusal(sessions: sessionmaker, actor: str, fingerprint: str, code: str) -> None:
+def log_refusal(
+    sessions: sessionmaker, actor: str, fingerprint: str, code: str, order_id: int | None = None
+) -> None:
     """In a transaction of its own: the refused action's transaction is rolled back."""
     with sessions.begin() as session:
-        session.add(Refusal(actor=actor, fingerprint=fingerprint, code=code))
+        session.add(Refusal(actor=actor, fingerprint=fingerprint, code=code, order_id=order_id))
+
+
+def clear_refusals(session: Session, order_id: int) -> None:
+    """The order changed: earlier refusals of requests about it no longer say they would fail again."""
+    session.execute(delete(Refusal).where(Refusal.order_id == order_id))
