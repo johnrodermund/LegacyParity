@@ -12,7 +12,7 @@ None of these changes the core or what it records.
 - **Vendor invoices:** see the section below.
 - **Idempotency keys:** every `POST` and `PATCH` needs an `Idempotency-Key`. A retry with the same key gets the first response and acts once.
 - **Dry runs:** `?dry_run=true` runs the whole action, reports the order and the ledger entries it would make, and rolls everything back.
-- **Default unit cost:** a receipt without a unit cost is received at the order line's price. OFBiz's receive service requires a cost.
+- **Default unit cost:** a receipt without a unit cost is received at the order line's price. Every recording passed a cost explicitly.
 - **Allowed actions:** each response lists what this caller can usefully do next, from the status table, the safety rules and the caller's scopes. Status moves the table allows but the core has no recording of, such as completed back to approved, aren't offered.
 - **Scoped tokens:** callers and their scopes come from `PARITY_TOKENS`. OFBiz's permissions aren't reproduced: the recordings ran as `system`.
 - **Request log and trace:** every request but a dry run is logged with the ledger transactions it added, and `GET /orders/{id}/trace` lists an order's requests.
