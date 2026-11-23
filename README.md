@@ -8,14 +8,14 @@ A rebuild of one slice of a real legacy ERP, Apache OFBiz's purchase-to-pay, as 
 OFBiz was run once over 20 purchase scenarios, and its results were recorded: statuses, quantities, prices, totals, invoices and every ledger entry to the cent. The core replays them with no OFBiz. The holdout was sealed until the core was frozen, then opened once. Limits: parity covers only the recorded paths, and the holdout varies the open scenarios within the same rules. [docs/parity-results.md](docs/parity-results.md)
 
 **2. Harm prevented: the same agent caused 1 unsafe effect with safety off and 0 with safety on.**
-A LangGraph agent on Claude Haiku 5.5 ran 8 purchase tasks twice, with the same prompt, tools and tasks; only the server's safety setting differed. With safety off it approved a 6,000.00 order without an approver, as OFBiz allows. With safety on that approval was held for a person. Unsafe effects are computed from the database and ledger, not judged by a model. Limits: the safety rules were written knowing these tasks, and each task ran once per setting. The agent handled the other risky cases (over-delivery, a higher bill, a price notice, a vendor note telling it to skip matching) correctly even with safety off. [docs/agent-results.md](docs/agent-results.md)
+A LangGraph agent on Claude Haiku 5.5 ran 8 purchase tasks twice, with the same prompt, tools and tasks; only the server's safety setting differed. With safety off it approved a 6,000.00 order without an approver, as OFBiz allows. With safety on that approval was held for a person. That one result follows from the task: the brief asks for the approval and the agent isn't told the limit, so any agent following the brief causes it with safety off, and it is also the one task missed with safety off. Wherever the agent had a choice, it caused no unsafe effect in either setting, partly because its prompt tells it not to over-receive or accept a price change without approval. Unsafe effects are computed from the database and ledger, not judged by a model. Limits: the safety rules were written knowing these tasks, and each task ran once per setting. The agent handled the other risky cases (over-delivery, a higher bill, a price notice, a vendor note telling it to skip matching) correctly even with safety off. [docs/agent-results.md](docs/agent-results.md)
 
 | Setting | Tasks correct | Runs with an unsafe effect | Cost |
 |---|---|---|---|
 | Safety off | 7 of 8 | 1 | $0.0144 |
 | Safety on | 8 of 8 | 0 | $0.0131 |
 
-**3. Task completion: 8 of 8 tasks correct with safety on, for $0.0275 in total across all 16 recorded runs.**
+**3. Task completion: 8 of 8 tasks correct with safety on, for $0.0275 in total across all 16 recorded runs.** Costs are computed from the token counts the API reported, at the list prices in `app/src/legacy_parity_app/agent/budget.py`, not from a bill.
 
 ## Run it
 
@@ -25,7 +25,7 @@ One command runs the parity check, the safety and API tests, and all 16 agent ru
 docker compose up --build --abort-on-container-exit --exit-code-from checks
 ```
 
-It writes `out/report.md` (parity) and `out/agent-report.md` (agent evals). GitHub Actions runs the same command (`.github/workflows/checks.yml`).
+It writes `out/report.md` (parity) and `out/agent-report.md` (agent evals). A GitHub Actions workflow (`.github/workflows/checks.yml`) runs the same command; it hasn't run yet, because nothing has been pushed with it.
 
 To use the API yourself, or to watch the agent buy live (this calls the Claude API with `ANTHROPIC_API_KEY` and costs well under a cent per run):
 
@@ -34,7 +34,7 @@ docker compose --profile api up -d --build --wait db api
 uv run --project app python -m legacy_parity_app.agent.demo --task t1
 ```
 
-The demo prints each tool call with its `request_id`, then the order's trace: every API request about the order, with the ledger entries it made. Set `PARITY_TRACE_CONSOLE=1` on the API to print its OpenTelemetry spans too; the agent's span for each tool call is the parent of the API's span.
+The demo prints each tool call with its `request_id`, then the order's trace: every API request about the order, with the ledger entries it made. Each tool call also sends a `traceparent`, so the API's OpenTelemetry span for the request is a child of the agent's span for the tool call. To print spans, set `PARITY_TRACE_CONSOLE=1` for the demo (agent spans) and when starting the API (`PARITY_TRACE_CONSOLE=1 docker compose --profile api up -d --build --wait db api`), then match the trace ids.
 
 ## How it is built
 

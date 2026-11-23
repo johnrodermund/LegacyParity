@@ -102,3 +102,25 @@ def test_tool_span_is_parent_of_server_span(engine, reference):
     spans = {s.name: s for s in exporter.get_finished_spans()}
     tool, server = spans["tool.create_order"], spans["POST /orders"]
     assert server.parent.span_id == tool.context.span_id and server.context.trace_id == tool.context.trace_id
+
+
+def mock_api(handler):
+    return Api(httpx.Client(transport=httpx.MockTransport(handler), base_url="http://x"), "t")
+
+
+def test_server_error_becomes_error_result():
+    out = mock_api(lambda r: httpx.Response(500, json={"ok": False, "error": {"code": "INTERNAL"}})).call("get_order", {"order_id": 1}, "k")
+    assert out.is_error and out.status == 500 and out.error_code == "INTERNAL"
+
+
+def test_json_that_is_not_an_envelope_becomes_error_result():
+    out = mock_api(lambda r: httpx.Response(200, json=[1, 2])).call("get_order", {"order_id": 1}, "k")
+    assert out.is_error and out.error_code == "INTERNAL" and out.status == 200
+
+
+def test_any_http_error_becomes_error_result():
+    def redirects(request):
+        raise httpx.TooManyRedirects("loop", request=request)
+
+    out = mock_api(redirects).call("get_order", {"order_id": 1}, "k")
+    assert out.is_error and out.error_code == "API_UNREACHABLE" and out.status is None

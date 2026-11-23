@@ -32,6 +32,7 @@ services:
     environment: # fixed local test values
       DATABASE_URL: postgresql+psycopg://parity:parity@db:5432/parity
       PARITY_SAFETY: ${PARITY_SAFETY:-on}
+      PARITY_TRACE_CONSOLE: ${PARITY_TRACE_CONSOLE:-}
       PARITY_TOKENS: '{"agent-test-token": {"name": "agent", "scopes": ["requester", "receiver"]}, "approver-test-token": {"name": "approver", "scopes": ["approver"]}}'
     ports: ["127.0.0.1:8000:8000"]
     command: uv run --frozen --project app uvicorn legacy_parity_app.api.main:app --host 0.0.0.0 --port 8000

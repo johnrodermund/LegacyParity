@@ -142,12 +142,14 @@ class Api:
             propagate.inject(headers)
             try:
                 response = self.http.request(method, path, json=body if method != "GET" else None, headers=headers)
-            except httpx.TransportError as e:
+            except httpx.HTTPError as e:
                 error = {"code": "API_UNREACHABLE", "message": f"the API could not be reached: {e}", "retryable": True}
                 return ToolOutcome(json.dumps({"ok": False, "error": error}), True, None, "API_UNREACHABLE")
         try:
             envelope = response.json()
         except ValueError:
+            envelope = None
+        if not isinstance(envelope, dict):
             error = {"code": "INTERNAL", "message": f"the API answered {response.status_code} without JSON", "retryable": True}
             return ToolOutcome(json.dumps({"ok": False, "error": error}), True, response.status_code, "INTERNAL")
         ok = bool(envelope.get("ok"))

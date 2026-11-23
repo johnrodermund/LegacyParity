@@ -1,5 +1,7 @@
 import json
 
+import httpx
+
 from opentelemetry.sdk.trace import TracerProvider
 
 from legacy_parity_app.agent.demo import run_demo
@@ -31,3 +33,19 @@ def test_console_traces_only_when_asked(monkeypatch):
     assert tracer_provider_from_env() is None
     monkeypatch.setenv("PARITY_TRACE_CONSOLE", "1")
     assert isinstance(tracer_provider_from_env(), TracerProvider)
+
+
+def test_demo_sends_traceparent(monkeypatch):
+    seen = []
+
+    def handler(request):
+        seen.append(request.headers.get("traceparent"))
+        return httpx.Response(201, json={"ok": True, "data": {"id": 1}, "request_id": "r"})
+
+    model = FakeModel(
+        message(tool_use("create_order", {"lines": []}), stop_reason="tool_use"),
+        message(finish(), stop_reason="tool_use"),
+    )
+    http = httpx.Client(transport=httpx.MockTransport(handler), base_url="http://x")
+    run_demo(model, http, "t", "t1", out=lambda line: None, tracer=TracerProvider().get_tracer("demo"))
+    assert seen[0] and seen[0].startswith("00-")

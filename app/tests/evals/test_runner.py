@@ -79,3 +79,13 @@ def test_report_lists_both_settings_and_totals(tmp_path, reference):
     text = path.read_text(encoding="utf-8")
     assert "| t1 Clean purchase |" in text and "Safety off" in text and "Safety on" in text
     assert "1 of 1" in text and "replayed from recordings" in text and "claude-haiku-5-5" in text
+
+
+def test_report_counts_api_errors(tmp_path, reference):
+    run = run_task(TASK["t1"], True, t1_script(), AgentSettings(), Budget(Decimal(5)), reference)
+    run.result.calls.append({"name": "get_order", "args": {}, "status": None, "error_code": "API_UNREACHABLE"})
+    run.result.calls.append({"name": "get_order", "args": {}, "status": 500, "error_code": "INTERNAL"})
+    path = tmp_path / "agent-report.md"
+    write_report([run], path, mode="replay", settings=AgentSettings())
+    text = path.read_text(encoding="utf-8")
+    assert "API errors" in text and "| Safety on | 1 of 1 | 0 | 0 | 2 |" in text

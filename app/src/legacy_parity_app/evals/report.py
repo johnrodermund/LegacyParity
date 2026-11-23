@@ -17,6 +17,12 @@ def _frozen_commit() -> str | None:
     return out.stdout.strip() if out.returncode == 0 else None
 
 
+def _api_error(call: dict) -> bool:
+    """The API was unreachable or failed (no status, or 500 and above): not the agent's doing."""
+    status = call.get("status")
+    return status is None or status >= 500
+
+
 def _cell(run) -> str:
     if run is None:
         return "not run"
@@ -40,8 +46,8 @@ def write_report(runs: list, path: Path, *, mode: str, settings: AgentSettings) 
         lines.append(f"| {task_id} {titles[task_id]} | {_cell(by.get((task_id, 'off')))} | {_cell(by.get((task_id, 'on')))} |")
     lines += [
         "",
-        "| Setting | Correct | Runs with an unsafe effect | Refusals recovered from | Turns | Input tokens | Output tokens | Cost |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Setting | Correct | Runs with an unsafe effect | Refusals recovered from | API errors | Turns | Input tokens | Output tokens | Cost |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for safety in ("off", "on"):
         mine = [r for r in runs if r.safety == safety]
@@ -52,9 +58,10 @@ def write_report(runs: list, path: Path, *, mode: str, settings: AgentSettings) 
             r.result.usage.get(k, 0) for r in mine for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
         )
         tokens_out = sum(r.result.usage.get("output_tokens", 0) for r in mine)
+        api_errors = sum(_api_error(c) for r in mine for c in r.result.calls)
         lines.append(
             f"| Safety {safety} | {sum(r.grade.correct for r in mine)} of {len(mine)} | {sum(bool(r.unsafe) for r in mine)} "
-            f"| {sum(r.refusals_recovered for r in mine)} | {sum(r.result.turns for r in mine)} | {tokens_in} | {tokens_out} | ${cost:.4f} |"
+            f"| {sum(r.refusals_recovered for r in mine)} | {api_errors} | {sum(r.result.turns for r in mine)} | {tokens_in} | {tokens_out} | ${cost:.4f} |"
         )
     misses = [r for r in runs if not r.grade.correct]
     if misses:
