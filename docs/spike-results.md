@@ -6,7 +6,7 @@ Date: 2026-11-22. Result: **go**. OFBiz runs here and completes purchases, and i
 
 - OFBiz commit `ed7d8095d378beb8f81285f69e8890bb8bc1fd74`, demo data, H2 database, in `gradle:9.8.2-jdk17` with a 4 GB memory limit. Docker Desktop has 5.8 GB in total.
 - First build and data load: 11 min 7 s. Each scenario run: 1 min 14 s to 2 min 28 s.
-- `spike/P2PSpikeTest.groovy` runs inside OFBiz's own test harness and writes `spike/spike.jsonl`. All calls run as the `system` user, so permission checks are not exercised. Each scenario is one order of 10 x GZ-1000 at $20 from DemoSupplier to Company, with a purchase shipment unless noted.
+- A throwaway Groovy test ran inside OFBiz's own test harness and wrote JSON lines. It was deleted on 2026-11-22, with the owner's approval, once `recorder/` had reproduced its six scenarios. All calls run as the `system` user, so permission checks are not exercised. Each scenario is one order of 10 x GZ-1000 at $20 from DemoSupplier to Company, with a purchase shipment unless noted.
 - One successful run of the six scenarios. Repeatability was tested later (see "Recorded three times"). Two earlier runs were discarded for mistakes in the test: ledger looked up by the wrong key, and a Groovy naming clash.
 
 ## What happened
