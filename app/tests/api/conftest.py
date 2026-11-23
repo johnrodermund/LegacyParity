@@ -51,6 +51,11 @@ def post(client, path, body=None, token=AGENT, key="fresh"):
     return client.post(path, json=body, headers=headers)
 
 
+def patch(client, path, body, token=AGENT, key="fresh"):
+    headers = auth(token) | {"Idempotency-Key": f"key-{next(_keys)}" if key == "fresh" else key}
+    return client.patch(path, json=body, headers=headers)
+
+
 def get(client, path, token=AGENT):
     return client.get(path, headers=auth(token))
 

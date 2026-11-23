@@ -67,3 +67,15 @@ class Refusal(Base):
     fingerprint: Mapped[str] = mapped_column(index=True)
     code: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class IdempotencyRecord(Base):
+    """The response to a caller's key, kept so a retry gets it again instead of acting twice."""
+
+    __tablename__ = "api_idempotency"
+    actor: Mapped[str] = mapped_column(primary_key=True)
+    key: Mapped[str] = mapped_column(primary_key=True)
+    request_hash: Mapped[str]
+    status_code: Mapped[int | None]
+    body: Mapped[dict | None] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())

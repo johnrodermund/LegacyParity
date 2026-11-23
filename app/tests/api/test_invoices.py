@@ -1,4 +1,4 @@
-from .conftest import APPROVER, get, post, shipped_order
+from .conftest import APPROVER, get, patch, post, shipped_order
 
 VENDOR = {"vendor_reference": "INV-77", "lines": [{"line": "00001", "quantity": "10", "unit_price": "20.00"}]}
 
@@ -78,17 +78,13 @@ def test_bad_vendor_invoice_is_422(api):
 
 def test_edit_at_another_price_is_held(api):
     o, invoice = invoiced(api)
-    response = api.patch(
-        f"/invoices/{invoice}/items/00001", json={"amount": "25"}, headers={"Authorization": "Bearer agent-test-token"}
-    )
+    response = patch(api, f"/invoices/{invoice}/items/00001", {"amount": "25"})
     assert response.status_code == 202 and response.json()["error"]["code"] == "PRICE_CHANGE_NEEDS_APPROVAL"
 
 
 def test_edit_at_the_order_price(api):
     o, invoice = invoiced(api)
-    response = api.patch(
-        f"/invoices/{invoice}/items/00001", json={"amount": "20"}, headers={"Authorization": "Bearer agent-test-token"}
-    )
+    response = patch(api, f"/invoices/{invoice}/items/00001", {"amount": "20"})
     assert response.status_code == 200 and response.json()["data"]["items"][0]["amount"] == "20"
 
 

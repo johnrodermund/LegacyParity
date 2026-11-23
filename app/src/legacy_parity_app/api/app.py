@@ -17,6 +17,8 @@ from legacy_parity.core.service import OrderLine
 
 from legacy_parity_app.api.allowed import allowed_actions
 from legacy_parity_app.api.auth import Caller, find_caller, require
+from legacy_parity_app.api.dryrun import last_transaction, ledger_since
+from legacy_parity_app.api.idempotency import claim, release_claim, request_hash, store
 from legacy_parity_app.api.envelope import envelope, http_status
 from legacy_parity_app.api.views import hold_view, invoice_view, order_view
 from legacy_parity_app.safety.errors import Blocked, Held, Problem
@@ -24,6 +26,7 @@ from legacy_parity_app.safety.guard import Guard
 from legacy_parity_app.safety.holds import pending_holds, reject, release
 from legacy_parity_app.safety.matching import MatchResult, VendorLine
 from legacy_parity_app.safety.models import Hold
+from legacy_parity_app.safety.repeats import check_repeat, log_refusal, request_fingerprint
 from legacy_parity_app.safety.rules import BY_ID
 from legacy_parity_app.safety.settings import Settings
 
@@ -121,6 +124,13 @@ def create_app(engine: Engine, reference: Reference, settings: Settings, tokens:
     async def failed(request: Request, e: Exception):
         return respond(request, error=Problem("INTERNAL", "something failed on the server"))
 
+    def run_read(request: Request, view: View) -> JSONResponse:
+        caller: Caller = request.state.caller
+        with sessions() as session:
+            data, order_id = view(session, None)
+            allowed = [] if order_id is None else allowed_actions(session, reference, settings, caller, order_id)
+        return respond(request, data=data, allowed=allowed)
+
     def perform(
         request: Request,
         scope: str | None,
@@ -128,28 +138,85 @@ def create_app(engine: Engine, reference: Reference, settings: Settings, tokens:
         view: View,
         status: int = 200,
         check: Callable[[Any], tuple[Problem | None, list[str]]] = lambda result: (None, []),
+        body: BaseModel | None = None,
     ) -> JSONResponse:
-        """Run the action and its view in one transaction. A hold, or a problem `check` finds, still commits."""
+        """Run the action and its view in one transaction, under the caller's idempotency key.
+
+        A hold, or a problem `check` finds, still commits. A refusal rolls back, then is logged for S7."""
         caller: Caller = request.state.caller
         if scope is not None:
             require(caller, scope)
+        payload = {} if body is None else body.model_dump(mode="json")
+        if dry_run(request):
+            return rehearse(request, caller, action, view, check)
+        key = request.headers.get("idempotency-key")
+        if not key:
+            raise Problem(
+                "IDEMPOTENCY_KEY_REQUIRED",
+                "send an Idempotency-Key header, unique per intended action",
+                next_steps=["retry with a new Idempotency-Key"],
+            )
+        path = request.url.path
+        fingerprint = request_fingerprint(caller.name, request.method, path, payload)
         with sessions() as session:
             guard = Guard(session, reference, settings, actor=caller.name)
             try:
+                stored = claim(session, caller.name, key, request_hash(request.method, path, payload))
+                if stored is not None:
+                    session.rollback()
+                    return JSONResponse(stored.body, stored.status_code, headers={"Idempotent-Replay": "true"})
+                check_repeat(session, settings, caller.name, fingerprint)
                 result = action(guard)
                 found, warnings = check(result)
                 data, order_id = view(session, result)
                 allowed = [] if order_id is None else allowed_actions(session, reference, settings, caller, order_id)
-                session.commit()
             except Held as e:
+                held = envelope(request.state.request_id, error=e)
+                store(session, caller.name, key, 202, held)
                 session.commit()  # the hold is stored; the action never ran
-                return respond(request, error=e)
-            except Problem:
+                return JSONResponse(held, 202)
+            except Problem as e:
                 session.rollback()
+                if e.code != "IDEMPOTENCY_KEY_REUSED":
+                    log_refusal(sessions, caller.name, fingerprint, e.code)
                 raise
+            if found is not None:
+                release_claim(session, caller.name, key)
+                session.commit()
+                log_refusal(sessions, caller.name, fingerprint, found.code)
+                return respond(request, error=found)
+            done = envelope(request.state.request_id, data=data, warnings=warnings, allowed=allowed)
+            store(session, caller.name, key, status, done)
+            session.commit()
+        return JSONResponse(done, status)
+
+    def rehearse(request: Request, caller: Caller, action, view: View, check) -> JSONResponse:
+        """The whole action, then a rollback: no row, hold, key or refusal is kept."""
+        with sessions() as session:
+            guard = Guard(session, reference, settings, actor=caller.name)
+            try:
+                before = last_transaction(session)
+                result = action(guard)
+                found, warnings = check(result)
+                _, order_id = view(session, result)
+                effects = {
+                    "dry_run": True,
+                    "order": None if order_id is None else order_view(session, order_id),
+                    "ledger": ledger_since(session, before),
+                }
+            except Problem as e:
+                return respond(request, error=e)
+            finally:
+                session.rollback()
         if found is not None:
             return respond(request, error=found)
-        return respond(request, status, data=data, warnings=warnings, allowed=allowed)
+        return respond(request, data=effects, warnings=warnings)
+
+    def dry_run(request: Request) -> bool:
+        value = request.query_params.get("dry_run")
+        if value not in (None, "true", "false"):
+            raise Problem("INVALID_REQUEST", "dry_run must be true or false", details={"errors": [{"field": "dry_run"}]})
+        return value == "true"
 
     def order(order_id: int) -> View:
         return lambda session, _: (order_view(session, order_id), order_id)
@@ -175,11 +242,11 @@ def create_app(engine: Engine, reference: Reference, settings: Settings, tokens:
     @app.post("/orders", status_code=201)
     def create_order(request: Request, body: NewOrder):
         lines = [OrderLine(f"{n:05d}", x.product, x.quantity, x.unit_price) for n, x in enumerate(body.lines, 1)]
-        return perform(request, "requester", lambda g: g.create_order(lines), lambda s, o: order(o)(s, o), 201)
+        return perform(request, "requester", lambda g: g.create_order(lines), lambda s, o: order(o)(s, o), 201, body=body)
 
     @app.get("/orders/{order_id}")
     def get_order(request: Request, order_id: Id):
-        return perform(request, None, lambda g: None, order(order_id))
+        return run_read(request, order(order_id))
 
     @app.post("/orders/{order_id}/approve")
     def approve_order(request: Request, order_id: Id):
@@ -192,21 +259,26 @@ def create_app(engine: Engine, reference: Reference, settings: Settings, tokens:
     @app.post("/orders/{order_id}/receipts", status_code=201)
     def receive(request: Request, order_id: Id, body: NewReceipt):
         action = lambda g: g.receive(order_id, body.line, body.quantity, body.unit_cost)  # noqa: E731
-        return perform(request, "receiver", action, order(order_id), 201)
+        return perform(request, "receiver", action, order(order_id), 201, body=body)
 
     @app.post("/orders/{order_id}/vendor-invoices", status_code=201)
     def record_vendor_invoice(request: Request, order_id: Id, body: NewVendorInvoice):
         lines = [VendorLine(x.line, x.quantity, x.unit_price) for x in body.lines]
         action = lambda g: g.record_vendor_invoice(order_id, body.vendor_reference, lines, body.note)  # noqa: E731
         return perform(
-            request, "requester", action, lambda s, v: ({"vendor_invoice_id": v, "order_id": order_id}, order_id), 201
+            request,
+            "requester",
+            action,
+            lambda s, v: ({"vendor_invoice_id": v, "order_id": order_id}, order_id),
+            201,
+            body=body,
         )
 
     # Invoices
 
     @app.get("/invoices/{invoice_id}")
     def get_invoice(request: Request, invoice_id: Id):
-        return perform(request, None, lambda g: None, invoice(invoice_id))
+        return run_read(request, invoice(invoice_id))
 
     @app.post("/invoices/{invoice_id}/match")
     def match_invoice(request: Request, invoice_id: Id):
@@ -229,7 +301,7 @@ def create_app(engine: Engine, reference: Reference, settings: Settings, tokens:
     @app.patch("/invoices/{invoice_id}/items/{seq}")
     def edit_invoice_item(request: Request, invoice_id: Id, seq: Seq, body: ItemEdit):
         action = lambda g: g.edit_invoice_item(invoice_id, seq, body.amount)  # noqa: E731
-        return perform(request, "requester", action, invoice(invoice_id))
+        return perform(request, "requester", action, invoice(invoice_id), body=body)
 
     @app.post("/invoices/{invoice_id}/ready")
     def mark_invoice_ready(request: Request, invoice_id: Id):
@@ -240,9 +312,8 @@ def create_app(engine: Engine, reference: Reference, settings: Settings, tokens:
 
     @app.get("/holds")
     def list_holds(request: Request):
-        return perform(
-            request, "approver", lambda g: None, lambda s, _: ({"holds": [hold_view(h) for h in pending_holds(s)]}, None)
-        )
+        require(request.state.caller, "approver")
+        return run_read(request, lambda s, _: ({"holds": [hold_view(h) for h in pending_holds(s)]}, None))
 
     @app.post("/holds/{hold_id}/release")
     def release_hold(request: Request, hold_id: Id):
