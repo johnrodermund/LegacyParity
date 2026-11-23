@@ -8,11 +8,12 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from legacy_parity.core.errors import NotRecorded, Refused
-from legacy_parity.core.models import Invoice, OrderHeader, OrderItem, Shipment, ShipmentReceipt
+from legacy_parity.core.models import Invoice, OrderHeader, OrderItem, OrderItemBilling, Shipment, ShipmentReceipt
 from legacy_parity.core.reference import Reference
 from legacy_parity.core.service import Core, OrderLine
 
 from legacy_parity_app.safety.errors import Blocked, Problem, from_core, num
+from legacy_parity_app.safety.holds import hold
 from legacy_parity_app.safety.rules import BY_ID
 from legacy_parity_app.safety.settings import Settings
 
@@ -36,7 +37,14 @@ class Guard:
         return self._core(lambda: self.core.create_order(lines))
 
     def approve_order(self, order_id: int, skip: frozenset[str] = NONE) -> None:
-        with self.locked(order_id):
+        with self.locked(order_id) as order:
+            limit = self.settings.approval_limit
+            if self.rule_on("S5", skip) and order.grand_total >= limit:
+                hold(
+                    self, "S5", order_id, "approve_order", {"order_id": order_id},
+                    f"order {order_id} totals {order.grand_total}, at or above the approval limit of {num(limit)}",
+                    {"grand_total": str(order.grand_total), "limit": num(limit)},
+                )
             self._core(lambda: self.core.approve_order(order_id))
 
     def create_shipment(self, order_id: int, skip: frozenset[str] = NONE) -> int:
@@ -55,12 +63,21 @@ class Guard:
             item = self.order_item(order_id, line)
             if self.rule_on("S1", skip):
                 self._check_over_receipt(item, quantity)
+            if self.rule_on("S2", skip) and unit_cost is not None and unit_cost != item.unit_price:
+                args = {"order_id": order_id, "line": line, "quantity": quantity, "unit_cost": unit_cost}
+                self._hold_price(item, unit_cost, "receive", args)
             cost = item.unit_price if unit_cost is None else unit_cost
             shipment = self.session.scalars(select(Shipment.id).where(Shipment.order_id == order_id)).first()
             return self._core(lambda: self.core.receive(order_id, line, quantity, cost, shipment))
 
     def edit_invoice_item(self, invoice_id: int, seq: str, amount: Decimal, skip: frozenset[str] = NONE) -> None:
         with self.locked(self.invoice_order(invoice_id)):
+            billing = self.session.get(OrderItemBilling, (invoice_id, seq))
+            if self.rule_on("S2", skip) and billing is not None:
+                item = self.order_item(billing.order_id, billing.order_item_seq)
+                if amount != item.unit_price:
+                    args = {"invoice_id": invoice_id, "seq": seq, "amount": amount}
+                    self._hold_price(item, amount, "edit_invoice_item", args)
             self._core(lambda: self.core.edit_invoice_item(invoice_id, seq, amount))
 
     def set_invoice_status(self, invoice_id: int, status: str, skip: frozenset[str] = NONE) -> None:
@@ -84,6 +101,13 @@ class Guard:
                 },
                 next_steps=[f"receive at most {num(receivable)}", "report the extra quantity to a person"],
             )
+
+    def _hold_price(self, item: OrderItem, requested: Decimal, action: str, args: dict) -> None:
+        hold(
+            self, "S2", item.order_id, action, args,
+            f"line {item.seq}: {num(requested)} instead of the order price {num(item.unit_price)}",
+            {"line": item.seq, "order_price": num(item.unit_price), "requested_price": num(requested)},
+        )
 
     # Reading, under the lock
 
