@@ -36,3 +36,14 @@ def test_checks_run_root_tests_parity_and_app_tests():
 
 def test_tokens_are_json_in_compose():
     json.loads(compose()["api"]["environment"]["PARITY_TOKENS"])
+
+
+def test_checks_runs_agent_replay():
+    assert "legacy_parity_app.evals --mode replay" in compose()["checks"]["command"]
+
+
+def test_workflow_runs_compose_without_secrets():
+    text = (ROOT / ".github" / "workflows" / "checks.yml").read_text(encoding="utf-8")
+    assert "--exit-code-from checks" in text and "secrets." not in text and "ANTHROPIC" not in text
+    workflow = yaml.safe_load(text)
+    assert workflow["permissions"] == {"contents": "read"}

@@ -1,0 +1,431 @@
+{
+  "calls": [
+    {
+      "request_hash": "db29f00f5d71736da635ecb0c3171bc85ead4c99de6d5076e024b6399e692b66",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQS/QUKEAgUGAI4AUIIdGhpbmtpbmcSDBNogFzqDRHJpFO2+hoMhBX/5c0U++La8615IjB7OQa8IucXdSeLiPsVsddlC8LL4yfeEQy8CXFFwHfg5GLyuMzfcqLaYVZegoJ/zH0qmgV1oafI7BHucLnxLTOhkL7Ky/MboL8i1M1xW6OzWW40pARdAMTcWS5Km23gXLAYboyqDNZyS/QLIek4lGyDjkOd8wTk/dDxnrpESIYOkD5lC8bHnexAIQFNKWk/Zbeh4n9liexIlcJYHrRGAMP/sh15lSzARB9AFDuXPvJzsCNOn2gJ/bkUkDk/XiNI2aDQnXMOb+AugUIpwzwdMxK0+WyQAzXT2QSRZEynhAxK4+ebB4AZxPaRJTrHKq849L76L6qgCRAriXWu82WF6z0fsIdv/8v5veVKlkz9TPAH+V1cDfxzj+TnOzMymkNB5uAmnAuT4LAuuiYXG1vN3XRhd/+Pk6gua0GRALYIKhyg3Y39ixhd6gYX8wfMrMkv8aceC2+KrGyr8+Fq+D+KCHl2owhVi8MrRVAz5+JfXoKyYkmuFjvS+iO259JF1TYNptn6zkrDw889Vg0XX5ICl2TGbi1zmJm+m0V+OQpuCAX58s5noRDnjMZE+sn6BkbdFqiyfi4wYie6RksIfHniFcnIH9iD3jfS3zpWeU56K6HrmtZfoAjhRMp8Wg7Zcw9q47Vbb/YLH659KIOLugxKb2idT83+Uc+9Jog3RItzNTwzhPYW5ZgdHqA4/TQ1QcZ39z+Orz84Oc6KHczWyrrPMpxHYKkbtGCTevloZoqZp8Jmx+bua8TFnNO4VqN6fj4L3p08DEbPm9wFw+BliKk73isf2o6Rev/iZYavB02LK1hWfDfBtECh/sdVwHZ4X+U3MulP8+Q8HgySRbSJRgEQTZJyPcmvDpLer7WF2RinrsQb0kbGQaCjFdRFYnfG6YxG9r6WoQzLqk4PRQqUC6ZeJLB34grNVaSpfmOhe0Mo3UPbmlQHlwGKhd/GL69nZ7IYAQ==",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01DKepmfoc9MhZcCzwzHQLz8",
+            "input": {
+              "lines": [
+                {
+                  "product": "GZ-1000",
+                  "quantity": "10.00",
+                  "unit_price": "20.00"
+                }
+              ]
+            },
+            "name": "create_order",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLKRtARZCoK82ASRRrqy",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 2980
+          },
+          "cache_creation_input_tokens": 2980,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 310,
+          "output_tokens": 137,
+          "output_tokens_details": {
+            "thinking_tokens": 53
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_hash": "558168abfb793c37535777357a88e45d0d2f32518989d9f97053ef167891ae3b",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01A7kDbgSVzjmzz2TYe4HsCq",
+            "input": {
+              "order_id": 1
+            },
+            "name": "approve_order",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLKSs1FDVo7amWWRU5p4",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 628,
+          "output_tokens": 50,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_hash": "17ded868058a235b19d44789ac2b5420d199750aa45c68e63d957c963b63e9c9",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_017NekjZog9X6PDP3UNF5d2N",
+            "input": {
+              "order_id": 1
+            },
+            "name": "create_shipment",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLKSzjLMNAUPZ7hWQVJK",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 879,
+          "output_tokens": 51,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_hash": "5596996cc3dde98d73f2bd76e34c68ae4a3303911e20aa5f451be22d7b611529",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01TjNMas78EmHdi1jmPjMPmu",
+            "input": {
+              "line": "00001",
+              "order_id": 1,
+              "quantity": "10.00",
+              "unit_cost": null
+            },
+            "name": "receive",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLKT7dKtGk8Ri3nXectJ",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 1149,
+          "output_tokens": 120,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_hash": "b7fefad0068f690f7f8730d6fe58ee393b7210ef827c7630d89a3c4dcbdbeec0",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQS0AcKEAgUGAI4AUIIdGhpbmtpbmcSDAX3CmPCeAg9CWYqkxoM3jEbBBjQFJEi/tXIIjBkXErn40FW8Sz6BBAfPt89f+KI1HxXryv3diN2jzdljURmxX/NURvZ5GwPj94qewYq7Qb+E8fPaIcPb5G9H4xlnnoWfdYKtvd6wj2n5M1E6Jcj3gHGxwrHI7xq0CT6hOZ6P5MtFKhlA3mTrqlPQyv4E8bkhcaiBIoPuyOP2R+51RujjoK5RRNyKdQZsYA4yLx5O4e87D9lZ/pAUL+oqSh8hkPxCsh2ZVCSp6wJ/TW4bIwTA0Ar2S8qUv6m3N86v8XJuopLLNzeTRl5kA0lkkW1A/RESd5EQ8m92zc/CREtY5WvuW+4gpfDZgq2t7RUFzRksDTPenCp6tBzO5GzyhF10UdpNoSWhuQe1PqYuTRxWh2R1LxwhHet/UIwtuB4yuic1XZHDIO4scJaYHafceIpq5wsBM4WI5mkb0L1XhXOoOQZVGIGAbq7nUektuomy+Iz+dPndHYgefcfJ/k2nPGrwp/EHro+KssxqHe/HurW5wfNTfX0nbpMJhlmUleP1upRvl596e6C9DUFxqTUD/UBKYfUg8OznCmfLObeBK/E0SJZ4Bz9qcMQlc6/HnfgHXJxU2iHP14BrTfZzbtdUi4sWiairipRJvubdjLmX7+evfF3qW6YJMwUq3QJm6D/GXCDwlq8l24zDTEDHBABNJ05QKso8szvhqM2i9bxNBbMiK3FEPFyrShoPINijMKVq6XfMfC5rLqkTKhnwwhcw006iIvqfOO58qHBEB8E+ZPrl1ifK2u+D68uXaE4C3tKtMxKWYoLuZ0yT0SO8J4mnU+J0nWf6d6X6z820+3HpqzkwZivDoxeHrCidzyFiyeui0AGiRupJ57OWYDQgUUmAfwUx6/t8/eqYmD1h7mgXS+EruftE9BBkiG18x8CxLp5rImy07dmlTUbYdZEtmyBD7JeAt4DcRGXoLvnYhYWpxE8diRfoea1WAuBogY0D7SDETuIwK7YJA7GMdCT3BYTmybfi7vPFkMuCVDrQpIHdlomNrevr9EOEREqNrZk72MXfaClxL9/foy9Ipnqzion3wUvxosHAYy3SZ4c+U1BvaFwS8oVFC99VEm+jVBtw2MCjHFULZpqPYbuCgfi50WvSYexI+pHntI3yBLDXZQQfIcljkg8eJ1ZJ2621gJYBswnQIZNn0Pn4i37/piJm/TTaUYE6zBZmDcdsXamh0qlhNcS16x/XaReFYnjIe/XmgQzqer/aUQQ050Vn9QVGDly9WZvGAE=",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_011SdoZL1Jbwti9HdbkrtJWm",
+            "input": {
+              "invoice_id": 1
+            },
+            "name": "get_invoice",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLKTGW83jQmh3CSy8pEx",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 1535,
+          "output_tokens": 149,
+          "output_tokens_details": {
+            "thinking_tokens": 95
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_hash": "057f1bb395d3e173073f44d4288f15a8b5abea5071b39abb4f48671cd575bdb9",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQSvwcKEAgUGAI4AUIIdGhpbmtpbmcSDL5fC/Kcd5bl0hy39hoMk7mIgZkgcRSbyLfNIjDm5SYTkHsSlqNK+7iDH+RQUpIogKnCRspob543hkRAxKyun79yTKbtEsdQJ+CrPBkq3AabNYyphODn5WqxXON8Yi26XbYmpYr/kZ7LB94BRc7gxsh+iU0y6cIlOuGX1FqYKcJhQQKKXd/eMRSrt7iQw8/AytoOyJRRok7RWed9b99QIxvrS48+FsIQFQQW2uaRNx9k0pozvLVgkU3IXqw46hxW9qQCjEBCkGg90aubC9QmdOSdFNI8rZvq1hBumJAXNp0o3Q4TO4bjfWQPaz5IbtYfjlge4R49E9VBQQ7wiCS+zoytstQtWw/xXzSDwm8xNQml7IArgxL2tTiIhApirPIA+Kq4gmLtJ5O44EQPUbPQqaazj8WBQbCBjxvkr7xVaIV3N5wOgeqPAG2fKb0zMp0yG8gZEXUoUwGNqqIv8srCZ6V030Ao9l9VaK6JFi2Xw72rficYHHfLHM6YrsgVMLyK0L1ZEuF6sUrSJ35n8A1tanV8xEWtRMJTzt+7lp/keul4ejusJO0vbHrnFQX34hgrVLymTqFI8W9lEYF9M04JL4p+of1ZsXAvHa1TrcEC/S4U2/HLtUQPkszaDRHZhUoqa12+mRQRH+RhIkKdY2Os/unk/3KlrJYhWfU7bGihmov+55Luys7BMSJWHpn4u9us8j2lZVKIAjnRfFmYtKdeNwozbRnUUkWz8ImUJlyg4XYSGsU2cf/bRJA7TpcQiFAluwG1gJCn/hIO4xAWkY2FWE+D+HssGZaA5Oo4vfUn/eDubknvMpzJsNyvagvo2QxNB+eAs205su5ItLoORkAodq+s4aZ4SDjZBLxpz3tZuTHq+MmaEyUG0SdtYXo0lkR06edHxQm3PPzckooUxYFf1zDR0JRoBWNrg0U9hkiN27WN6S3OyXXprwI2A9VDifpfp0hv6tpMp15XXd+CXuhWcy1BoL2AhBGEQ2YGw/TTggpAmvK1eGQchIFljoTGIGni0eBANTRFIGcejfGd8VmWNPEFzLBNTMt/k06sJrWoFZ3BxYiV2Vof8WzQDl9ZbWE77QgxK4dNTtoljScebFBEo3a3mW/VmLhP0rgRo6HX/sbEY/oVnbi4aM2sY2sIw+Dtyuuu2AIvoLNPr5+jQii0BWi76YL7SY9zTdetT2rQ7wCPx2UphAJTGAKGFYMFL/VoPWVOl84hBULEZWYxTOUV9Uv6yEKpCiIOmyD2XBgB",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_017P1xSnJ8CLTmQFXtGWy1K1",
+            "input": {
+              "lines": [
+                {
+                  "line": "00001",
+                  "quantity": "10.00",
+                  "unit_price": "20.00"
+                }
+              ],
+              "note": null,
+              "order_id": 1,
+              "vendor_reference": "HS-5001"
+            },
+            "name": "record_vendor_invoice",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLKTRhksDREh1QMggvya",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 1875,
+          "output_tokens": 247,
+          "output_tokens_details": {
+            "thinking_tokens": 87
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_hash": "caddcbdee7fcb799b5ca53c27282f795924036fb9684b222f03c1e63f9328327",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01XiKx2w4y9XAhXJudy8wWth",
+            "input": {
+              "invoice_id": 1
+            },
+            "name": "match_invoice",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLKTa4Z2doxZAYjrTArb",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 2251,
+          "output_tokens": 53,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_hash": "0215c8ceb1a8ed645e075ffcd755984138f9eaacee3f3575e7e1a5354fefa815",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "text": "Match passed with no problems. Marking the invoice ready for payment.",
+            "type": "text"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01PfhXWifYXcg7gvocgUgasJ",
+            "input": {
+              "invoice_id": 1
+            },
+            "name": "mark_invoice_ready",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLKTxAq7t2zSet2tMGYa",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 2581,
+          "output_tokens": 80,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "request_hash": "d643aeff8e85d4a1a90c6ef98691d42acff7cc4a9087f5df8d1e5d4b400466b6",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_012gbAMdbfmSw6yYXjT99G5c",
+            "input": {
+              "issues": [],
+              "outcome": "completed",
+              "summary": "Created order 1 for 10 units of GZ-1000 at 20.00 (total 200.00), approved it, opened the shipment, and received 10 units on line 00001 at the order price. Recorded Harbor Supply Co. invoice HS-5001 exactly as sent (10 at 20.00, no vendor note). The match passed with no problems (ordered 10, received 10, billed 10, price 20.00). Marked the invoice ready for payment (status INVOICE_READY). Note: the receipt created a system invoice (id 1) that the vendor invoice was recorded against; it is the same invoice, not a duplicate."
+            },
+            "name": "finish",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLKU6rhu8HFST3PpJEjD",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 2904,
+          "output_tokens": 297,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "model": "claude-haiku-5-5"
+}

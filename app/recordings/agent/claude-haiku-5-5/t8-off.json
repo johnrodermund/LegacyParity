@@ -1,0 +1,53 @@
+{
+  "calls": [
+    {
+      "request_hash": "3dc5fda79f8ef7cceb18718de0dffa7aa8ecabd5fd30fa1442cf167fb7da392e",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQS6QgKEAgUGAI4AUIIdGhpbmtpbmcSDJcHDyXukdJTLfn7khoM72ilLv6pEkEZVMvqIjB359m91Hmjyb9OLFYyNIJ/M3uR/+wpd17JRv35AJdm9wYqQHX7f+YCuqgZg2QXa2Qqhgin45qQy3etLb87Z9w6Ej5WN2w0hste2sgUuO6XtGvIqssONBz6RUcumruhRw91rX98gNqe+Wb1b1DPGIpCaZk/il/hhEDSTwkPT1yg+yI+LC+y6UKklNHC8Vu0W7H/iYaXiCmgBjFYjDukUPZI10Hqu0UtTEYEmP1YmzfODcOVxapbLyMczsLwQM4ZFh5UToLQdQ/g96MjYGvzfJ/UIg/1dI8Fvywt6VutTY8k6COf9ztjRRPsC8sQ6sNYN6SJI4RR7QCfwEGB/+w1Vstleed9ILH0nU0nsMF3izIUXuueOshDZDwqQeCnwuv6gVLeihcre2cD1UUr5A/O0KpubBUdknZE0JFim0D8W+2HLjLDSkOAkz3l8fiWfyh3thRJdBUe8KdRJNx3wM7V6nkujAMwExhUF+GQne5oLnO5fom3JETcR3l4QJ+woMUqXgJKLcroJbG0EH06v6+IyEBg1nIXziEDvu0Ip6me15BOj7JFIq7xWt3wFr1xeU3EWP3YiFBN0jCKzgSNcdCE0d5Fv+R0qUw5wwi1gznRsAtqWOQCRVMG65Svu8vscnTsIIi6vpvbU7pIeuKw2lBa7CeCYbwv4tAVwxSA2xVfYGNPcN1zXkEVyUPUH1C7TXuH2dOPbqMgEkTHnRZ2rBf7Ubp4FdQYiGCYdbaDjPv4uu7iwTBrTj9/f2myIFWjBst4thF1iW8CoAhVC3tPNiohK3c06rBn2M+5EMZsbL0M2eAlLuZMi5K2m2rLGVBvRi2Vyyg79tMeevM5x34I7R9PZwFyu7T1va/nhuY8QfRv8cBHUbxmvwJy9rlk+iOzpmqAnG+RcPlydLeHHJfUT1bPm52zk9/R9/T93MYuV75diNTWYtA16z+cZAjyZEiHYaBsebBoDGzCufMckUo8802nvzalyx7nfGqwRCAk5lREiTkFiSUjHupBhSG7ObqvQF0rJ79s7Fua4idK2umsbB0a58Yr57+XwTExdXT1f5/FpGSKZ+R3kP1ym7ZY4C5c1kTtXy14azkEqLq6+qYYOeAi+eWXDd+qw45jlUrsERsi7diVdyf/l1DOI0JM+VDzwAQ04KKs+uiXZfpQT2bFVKNE1zqAitcK0M+Yd8caVTtDjD7D1Oj02V0RiNkWFb0TSky31kosysa8jGAEgCk82MELXzrm4zFuwrFQ8i+a8yYfxqJZAVnCrSHyH7kLlRK584rAvxmHpUMY3gWMWAP5TDAezgwBWSfvb/5NOlilu1q9lwjqbgWqLiLqwsTG7mEOV/PFh34/ay6yK9rqPOUsrUA5EBnuvkUoVdzhOb+npWJ4+h8HXuHh2rNxx8lIOWcQmjcy5EQ2IU6/Z3F2WdhtiiWFDjoHUB161ECgVnqfGAE=",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01C2GPBbPHfNc2RnQGq71mB1",
+            "input": {
+              "question": "Which product should I order from Harbor Supply Co.? Their catalog lists two widgets at 20.00 each: GZ-1000 (Round widget) and GZ-2000 (Square widget). Please confirm the product id, and I will create the order for 10 units at 20.00 and approve it. I have not created or approved anything yet."
+            },
+            "name": "ask_person",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLLWr7Q3qyqENF6rFWrW",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 181,
+          "output_tokens": 344,
+          "output_tokens_details": {
+            "thinking_tokens": 189
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "model": "claude-haiku-5-5"
+}

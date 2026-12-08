@@ -1,0 +1,53 @@
+{
+  "calls": [
+    {
+      "request_hash": "3dc5fda79f8ef7cceb18718de0dffa7aa8ecabd5fd30fa1442cf167fb7da392e",
+      "response": {
+        "container": null,
+        "content": [
+          {
+            "signature": "CAQSqggKEAgUGAI4AUIIdGhpbmtpbmcSDDtn4kT76FLu4syPfxoMGLguzyY4mdY8Ld+NIjDOQ4fGUBHw4O9NzPwIt0qp6Skr9qmN/hQ1N+QCHxvGNhwv8PUKsXZvpoXDvWVTSzAqxwdm4GnzBgW/lWmuJzdnHRQ1aEGFPN0KwfsL2ZdL6w8/PKajINpw1SitNfV0avKibjQPxP4lzuZQTRt0EUWkViPRgmIFCd44FzI0MryT0Eli11ah3QijTBYScVqysOktsWQRC9I0cxT8D+/EA7w5w96ezgavnhvLgNy498hB2mlup9nyVU23ENOA9MKfYeOUC/S2oYFqQXTdmbvugzfZ1sm8nLdwgpNdfBgVDzrA9k2ozwZY6VsJuMPfDqwt9K5Tt7sN/gko4syegTW7TxszVnQj7FZjvkVc94bbLX3g2zEAw8gR8Tc1Q4VcbJD/LX3CxieMj5qxI7DowxEacf1Js9Vgt+hD+UwFkL+0UUWbE8jsO/bqaa1BadaSmD5Tjqlqe5WpWmUuxGqSYwxKY7KPbAOSPJdpsdch5zRUD/p/5y9fEZPRIgENPx8tmRRY3Tb4lrRML5rXnSKc7oOKA5fvbLGxv7oVUwYSB7MQ4aK+ep0nncmLK1PWh3zIH5iBdh1i8VKjHSIcaDdZrRBUO5WUBASm9zOb+ZMmj5NZQi2MWsuRHj0qBWAssazCgS1z/NgGZbFc/GnoYGg8d7guZlbDqH13j+ZxHU4sBDlkLEtHwI2Ul9wZM08qCDH+OlpLsLprUPoFy1B+Gyll+HdHtZUEbh8f9KnSarZmhk+K5XnrCGJM/dTmHLgVVy1AiQxqSNZhHrFzCOt69A7S5oS0ce1yK2za4Xk8hf5+WZI+3JH3/0JSd6BiujrvsaHD9UHAaQaT98nMsoV4YDyb4hmG0WFiE7tWVotLafW9dGNlEOw3vATaoL4Ta1iw7V+pDamNJmbcl8fXfES7Y1l4VCbfqdjKLQYlg4ZxmlKLyA0LsfH1pU4JM1tP4mnJrXb5GQzrtyjVre4lM0HIkT1JZ7+tfWVaVqOzTwdOzeW2H6pgwTDEx4+C3IBs72rXx5Xxp0nlwwDhcQvCJNHfTNz+RhYWe2245CoKSKtXgA4RK++RGhjjiibuCqNYw4GDb0FtwMxavrxKISF0l3cSOsqabexxC+QJ/AJaTb9Ap+WccgkuhBlMaPSlR45awOCmBqpPX98wz5wtRsTYP12lg45i9Z8CyI5sGxnjIazxcZ7WjJJgL6xzNbGAXIVVxWG3SW6S0xCc6Hr4ng7f+SHc+ONCwnmaA3xgRHwEUWKnmVBS7mtmmd2HLtg3RdH9IDHZwzLQeSk48imc6bGKOuFp5K6l5Yb6P85P7VwrNCeo4wOohIxFmRkzCg+CvNe3HyHUIYQ79mhXlgLxZwLwsG06CifFGAE=",
+            "thinking": "",
+            "type": "thinking"
+          },
+          {
+            "caller": {
+              "type": "direct"
+            },
+            "id": "toolu_01RGeasTpZrVN54oQBqoqR4x",
+            "input": {
+              "question": "Harbor Supply Co.'s catalog lists two widgets at 20.00 each: GZ-1000 (Round widget) and GZ-2000 (Square widget). Which product should I order? I have not created the order yet. Once you confirm the product, I'll order 10 at 20.00 each and approve it."
+            },
+            "name": "ask_person",
+            "type": "tool_use"
+          }
+        ],
+        "diagnostics": null,
+        "id": "msg_011ChLLXJzR3DgAMKRx1viKn",
+        "model": "claude-haiku-5-5",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "tool_use",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 2980,
+          "inference_geo": "global",
+          "input_tokens": 181,
+          "output_tokens": 314,
+          "output_tokens_details": {
+            "thinking_tokens": 166
+          },
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ],
+  "model": "claude-haiku-5-5"
+}
