@@ -69,4 +69,4 @@ The 47 commits that produced these results are dated 22 and 23 November 2026. I 
 
 ## License and credits
 
-Apache OFBiz is licensed under Apache 2.0. This project reads OFBiz's behavior and cites its source, but contains no OFBiz code. It is not endorsed by the Apache Software Foundation or the OFBiz project.
+This project is licensed under Apache 2.0 ([LICENSE](LICENSE)). Apache OFBiz is also licensed under Apache 2.0. This project reads OFBiz's behavior and cites its source, but contains no OFBiz code. It is not endorsed by the Apache Software Foundation or the OFBiz project.
