@@ -4,14 +4,14 @@ Status: 2026-11-23. Plans 1 (recordings) and 2 (core and parity harness) done. T
 
 ## Goal
 
-Rebuild one slice of a real legacy ERP (Apache OFBiz) as an API that AI agents can use safely, and prove with recorded evidence that the rebuild matches the original. It is a portfolio project for agentic engineering roles on ERP modernization. Purchase-to-pay (P2P) is the first slice. The name leaves room for more of the system later.
+Rebuild one slice of a real legacy ERP (Apache OFBiz) as an API that AI agents can use safely, and prove with recorded evidence that the rebuild matches the original. Purchase-to-pay (P2P) is the first slice. The name leaves room for more of the system later.
 
 ## Decided
 
 - **Approach:** rewrite the slice and prove parity against OFBiz (chosen over an API in front of a live OFBiz, and over building only a converting agent).
 - **First slice:** P2P only.
 
-## Proposed, not yet approved
+## Approved in the design (2026-11-22)
 
 - **Reference:** run OFBiz once over about 20 purchase scenarios, record inputs and results (statuses, quantities, ledger entries), commit the recordings, and replay them against the rebuild, comparing to the cent. CI and reviewers don't need OFBiz.
 - **Two layers:** the core reproduces OFBiz, including its quirks. A separate agent-safety layer can refuse an action. Every intended difference is listed.
@@ -23,11 +23,9 @@ Rebuild one slice of a real legacy ERP (Apache OFBiz) as an API that AI agents c
 
 ## Constraints
 
-- Use OFBiz's vocabulary and our own scenarios. Keep third-party interview material and code out of this repo.
+- Use OFBiz's vocabulary and our own scenarios. No third-party code.
 - Apache OFBiz is licensed under Apache 2.0. Don't imply endorsement by the Apache project.
 - Never hardcode keys.
-- Nothing is published until the owner approves.
-- Timed debugging practice has priority over this project each week.
 
 ## Findings from reading OFBiz source
 

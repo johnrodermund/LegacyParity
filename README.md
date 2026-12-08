@@ -1,6 +1,8 @@
 # LegacyParity
 
-A rebuild of one slice of a real legacy ERP, Apache OFBiz's purchase-to-pay, as an API an AI agent can use safely. Recorded evidence shows the rebuild behaves like the original.
+[![checks](https://github.com/johnrodermund/LegacyParity/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/johnrodermund/LegacyParity/actions/workflows/checks.yml)
+
+A rebuild of one slice of a real legacy ERP, Apache OFBiz's purchase-to-pay, as an API an AI agent can use safely. Recorded evidence shows the rebuild behaves like the original. It was built in two days by directing AI coding agents ([how](#how-it-was-made)).
 
 ## Results
 
@@ -25,7 +27,9 @@ One command runs the parity check, the safety and API tests, and all 16 agent ru
 docker compose up --build --abort-on-container-exit --exit-code-from checks
 ```
 
-It writes `out/report.md` (parity) and `out/agent-report.md` (agent evals). A GitHub Actions workflow (`.github/workflows/checks.yml`) runs the same command; it hasn't run yet, because nothing has been pushed with it.
+It writes `out/report.md` (parity) and `out/agent-report.md` (agent evals). It runs 570 tests in about three minutes. A GitHub Actions workflow (`.github/workflows/checks.yml`) runs the same command on every push and pull request.
+
+The database is also published on host port 5433 for local runs. If that port is taken, set `PARITY_DB_PORT` to a free one.
 
 To use the API yourself, or to watch the agent buy live (this calls the Claude API with `ANTHROPIC_API_KEY` and costs well under a cent per run):
 
@@ -47,6 +51,15 @@ agent (LangGraph) --HTTP--> API (FastAPI) --> safety layer --> core --> Postgres
 - **API** (`app/src/legacy_parity_app/api/`): one response shape with typed errors and `next_steps`, the actions allowed next, idempotency keys, dry runs, and a trace per order.
 - **Agent** (`app/src/legacy_parity_app/agent/`): a LangGraph loop over the Claude API, with tools that mirror the API one to one. Its token has no approver scope. Vendor text is passed to it as data. Runs are recorded and replayed, a spend cap refuses a call that could pass it, and runs stop at 25 turns.
 - **Evals** (`app/src/legacy_parity_app/evals/`): eight tasks, a scripted approver standing in for the person, and code that grades each run from the database. The prompts were tuned on three tasks (with no changes needed) and frozen at the tag `prompts-frozen` before the other five were run ([docs/agent-pilot.md](docs/agent-pilot.md)).
+
+## How it was made
+
+The 47 commits that produced these results are dated 22 and 23 November 2026. I directed AI coding agents (Claude Code) and spent my own time on the design, the evals and review:
+
+- **Design first, kept short.** One design document marks each choice as mine or the agent's proposal ([docs/superpowers/specs](docs/superpowers/specs/2026-11-22-p2p-parity-design.md)). A spike ran OFBiz first, so the design rests on observed behavior ([docs/spike-results.md](docs/spike-results.md)).
+- **Four plans, each built test-first by agents** ([docs/superpowers/plans](docs/superpowers/plans)): recordings, core and parity, safety and API, agent and evals.
+- **Review after each plan.** Each stage ends with a `fix:` commit: the findings of a code review, fixed before the next stage started.
+- **Guards against fooling myself.** The holdout was sealed until the core was frozen. The prompts were frozen before five of the eight tasks ran. A test fails if the README's numbers differ from the result documents.
 
 ## Limits
 
