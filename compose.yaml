@@ -5,7 +5,7 @@ services:
       POSTGRES_USER: parity
       POSTGRES_PASSWORD: parity
       POSTGRES_DB: parity
-    ports: ["127.0.0.1:5433:5432"]
+    ports: ["127.0.0.1:${PARITY_DB_PORT:-5433}:5432"] # host port, for local runs outside Compose; the checks don't use it
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U parity -d parity"]
       interval: 2s

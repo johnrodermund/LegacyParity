@@ -20,7 +20,7 @@ It supports applications for agentic ERP modernization roles. The README must le
 - A separate safety layer that can refuse or hold an action, with typed errors an agent can act on.
 - A LangGraph agent on the Claude API that completes a purchase through the API. [owner: Claude API]
 - One command runs everything from recordings, with no API key and no OFBiz.
-- The owner can explain every part in an interview. [call]
+- The owner can explain every part. [call]
 
 ## Non-goals
 
@@ -31,14 +31,13 @@ Payment, tax, returns, foreign currency, multiple warehouses, serialized invento
 - Claiming parity beyond the recorded scenarios.
 - "Fixing" an OFBiz quirk in the core. Quirks are reproduced there and handled in the safety layer.
 - Calling unexplained OFBiz behavior a bug.
-- A finished core with no agent. Agents are what the job is about.
-- Spending time here that the timed debugging practice needs.
+- A finished core with no agent. The agent is the point.
 
 ## Constraints
 
 - **Stop rule:** 2026-12-15. If it isn't done, cut scope in the order given under Schedule. [call, shown to the owner]
-- Keys only from the environment. `ANTHROPIC_API_KEY` exists as a Windows user variable on the owner's machine.
-- No third-party interview material or code. OFBiz vocabulary, our own scenarios.
+- Keys only from the environment.
+- No third-party code. OFBiz vocabulary, our own scenarios.
 - No OFBiz source is copied into the repo. Recordings are output we generated. The recorder is our own Groovy file.
 - Local machine: Docker Desktop with 5.8 GB. OFBiz runs only when recording.
 - Nothing is published or pushed until the owner approves.
@@ -185,7 +184,7 @@ Each rule has an id, is on by default, and either **refuses** or **holds for a p
 
 ## Schedule
 
-About three weeks, with Thanksgiving on November 26. Timed practice comes first each week.
+About three weeks, with Thanksgiving on November 26.
 
 | By | Done |
 |---|---|
